@@ -96,11 +96,21 @@
   }
 
   /* ===== Бойцы =====
-     Рамка героя крупнее, чтобы человек с фото был вровень с хиличурлом.
-     Растёт от нижнего края: ноги остаются на земле. */
+     Рамка героя крупнее, чтобы человек с фото был вровень с хиличурлом. */
   .fighter { position: absolute; bottom: 26px; width: 170px; height: 210px; z-index: 2; }
   #hero    { left: 4%; width: 250px; height: 300px; }  /* герой крупнее */
   #monster { right: 4%; }
+
+  /* Подгонка фото героя. Три числа крутятся на глаз:
+     1-е — сдвиг ВЛЕВО (больше число — левее фигура);
+     2-е — посадка на ЗЕМЛЮ (больше — ниже опускается);
+     3-е — РАЗМЕР (больше — крупнее). */
+  .hero-pos {
+    width: 100%; height: 100%;
+    transform: translateX(-70px) translateY(10px) scale(1.2);
+    transform-origin: bottom left;
+  }
+
   .sprite {
     width: 100%; height: 100%; object-fit: contain; object-position: bottom;
     filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
@@ -251,7 +261,10 @@
 
   <div id="arena">
     <div class="fighter" id="hero">
-      <img class="sprite" id="heroImg" alt="Герой">
+      <!-- Новый слой: подгоняет фото по положению и размеру -->
+      <div class="hero-pos">
+        <img class="sprite" id="heroImg" alt="Герой">
+      </div>
       <div class="fallback-emoji" id="heroEmoji">⚔️</div>
     </div>
     <div class="shield" id="heroShield">🛡️</div>
