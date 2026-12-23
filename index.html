@@ -3,256 +3,399 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Легенда: Наследие Драконов</title>
+<title>Легенда: Наследие Драконов — Кадзуха vs Хиличурл</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
   body {
-    font-family: 'Georgia', serif;
-    background: radial-gradient(ellipse at center, #2b1d3a 0%, #0d0a14 70%);
-    min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center;
-    color: #e8d5b0;
-    overflow: hidden;
+    font-family: Georgia, serif;
+    background: #140d08 radial-gradient(ellipse at 50% 0%, #3a2414, #140d08 75%);
+    min-height: 100vh; display: flex; justify-content: center;
+    color: #f0d9a8; padding: 8px;
   }
-  h1 {
-    margin: 12px 0 4px;
-    font-size: clamp(18px, 4vw, 30px);
-    color: #ffd77a;
-    text-shadow: 0 0 12px #ff8c00, 0 2px 4px #000;
-    letter-spacing: 2px;
+  #frame {
+    width: min(720px, 100%);
+    border: 10px solid;
+    border-image: linear-gradient(160deg, #f4d78a, #a06a1e 30%, #6b3f0e 55%, #d9ae5c 80%, #8a5a14) 1;
+    border-radius: 4px;
+    background: linear-gradient(#241407, #1a0f06);
+    box-shadow: 0 0 0 3px #4a2c0a, 0 0 40px rgba(0,0,0,.8);
+    padding: 6px;
   }
+
+  /* ===== Верхняя панель ===== */
+  #topbar { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+  .fighter-head { flex: 1; min-width: 0; }
+  .fighter-head.right { text-align: right; }
+  .lvl {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f8e2a0, #b8860b 60%, #6b3f0e);
+    color: #4a2c0a; font-weight: bold; font-size: 14px;
+    border: 2px solid #5a3810; box-shadow: 0 0 8px rgba(0,0,0,.6);
+    vertical-align: middle;
+  }
+  .pname {
+    font-size: clamp(13px, 2.6vw, 18px); font-weight: bold; color: #ffe9b0;
+    text-shadow: 1px 1px 2px #000; margin: 0 6px; white-space: nowrap;
+  }
+  .statbar {
+    height: 20px; border-radius: 4px; border: 1px solid #3a2408;
+    margin: 3px 0; position: relative; overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.6);
+  }
+  .statbar .fill { height: 100%; transition: width .4s ease; }
+  .statbar .txt {
+    position: absolute; inset: 0; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 12px; color: #fff; text-shadow: 1px 1px 2px #000;
+  }
+  .hp { background: linear-gradient(#5a0a0a, #8a1010); }
+  .hp .fill { background: linear-gradient(90deg, #b71c1c, #ff5a4a); }
+  .mp { height: 14px; background: linear-gradient(#0a1a4a, #10307a); }
+  .mp .fill { background: linear-gradient(90deg, #1a4a9a, #4a90ff); }
+  .fighter-head.right .fill { margin-left: auto; }
+
+  #vs {
+    width: 58px; height: 58px; flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff6a4a, #a01a0a 60%, #5a0a00);
+    border: 3px solid #e8c878;
+    box-shadow: 0 0 12px rgba(255,80,40,.5), inset 0 0 10px rgba(0,0,0,.5);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 18px; color: #ffe9b0;
+    text-shadow: 0 0 6px #ff4020;
+  }
+
+  /* ===== Арена: поляна Мондштадта ===== */
   #arena {
-    position: relative;
-    width: min(700px, 96vw);
-    height: min(420px, 52vh);
-    background: linear-gradient(#1a1029 0%, #241a38 55%, #3a2450 100%);
-    border: 3px solid #6b4a8a;
-    border-radius: 16px;
-    box-shadow: inset 0 0 60px rgba(0,0,0,.7), 0 0 30px rgba(140,80,200,.35);
-    overflow: hidden;
+    position: relative; height: clamp(300px, 48vh, 400px);
+    border: 3px solid #6b4a1a; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(180deg, #8fd4f0 0%, #a8ddf2 30%, #7cc96a 32%, #5aa848 55%, #4a9440 100%);
   }
-  .ember {
-    position: absolute; width: 3px; height: 3px; border-radius: 50%;
-    background: #ffb347; opacity: .8; pointer-events: none;
-    animation: rise linear infinite;
+  #arena::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 40% 18% at 15% 30%, rgba(255,255,255,.5), transparent 70%),
+      radial-gradient(ellipse 30% 14% at 70% 22%, rgba(255,255,255,.45), transparent 70%),
+      linear-gradient(180deg, transparent 30%, rgba(60,140,60,.35) 60%, transparent 100%);
   }
-  @keyframes rise {
-    from { transform: translateY(0); opacity: .9; }
-    to   { transform: translateY(-420px); opacity: 0; }
+  #arena::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
+    background: repeating-linear-gradient(90deg, #3f7d33 0 26px, #4a9440 26px 40px);
+    opacity: .6;
   }
-  .fighter {
-    position: absolute; bottom: 30px;
-    width: 140px; height: 180px;
-    transition: transform .15s;
+  .leaf {
+    position: absolute; font-size: 14px; opacity: .85; pointer-events: none;
+    animation: leafFall linear infinite;
   }
-  #hero { left: 12%; }
-  #monster { right: 10%; }
-  .sprite { width: 100%; height: 100%; }
-  .shake { animation: shake .3s; }
+  @keyframes leafFall {
+    0%   { transform: translateY(-30px) rotate(0deg); opacity: .9; }
+    50%  { transform: translateY(180px) rotate(180deg) translateX(20px); }
+    100% { transform: translateY(420px) rotate(360deg) translateX(-15px); opacity: 0; }
+  }
+
+  .fighter { position: absolute; bottom: 26px; width: 170px; height: 210px; z-index: 2; }
+  #hero { left: 4%; } #monster { right: 4%; }
+  .sprite {
+    width: 100%; height: 100%; object-fit: contain; object-position: bottom;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+  }
+  /* «Дыхание» в покое — отдельно от боевых анимаций, чтобы не конфликтовали */
+  .sprite { animation: breathe 3.2s ease-in-out infinite; }
+  #monsterImg.sprite { animation-duration: 2.3s; }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-5px) scale(1.012); }
+  }
+  .fallback-emoji {
+    width: 100%; height: 100%; display: none;
+    align-items: flex-end; justify-content: center;
+    font-size: 84px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+
+  .shake { animation: shake .3s !important; }
   @keyframes shake {
     0%,100% { transform: translateX(0); }
     20% { transform: translateX(-12px) rotate(-4deg); }
     50% { transform: translateX(10px) rotate(4deg); }
     80% { transform: translateX(-6px); }
   }
-  .lunge { animation: lunge .35s; }
-  @keyframes lunge {
-    0% { transform: translateX(0); }
-    40% { transform: translateX(70px) scale(1.06); }
-    100% { transform: translateX(0); }
+  .lunge { animation: lunge .35s !important; }
+  @keyframes lunge { 0% { transform: translateX(0); } 40% { transform: translateX(110px) scale(1.05); } 100% { transform: translateX(0); } }
+  .lunge-left { animation: lungeL .35s !important; }
+  @keyframes lungeL { 0% { transform: translateX(0); } 40% { transform: translateX(-110px) scale(1.05); } 100% { transform: translateX(0); } }
+  .flash-red { filter: drop-shadow(0 0 10px red) brightness(1.6) saturate(2) hue-rotate(-30deg) !important; }
+  .die { animation: die .9s forwards !important; }
+  @keyframes die { to { transform: translateY(70px) rotate(80deg); opacity: 0; } }
+
+  /* Блок-щит */
+  .shield {
+    position: absolute; width: 120px; height: 140px; z-index: 3;
+    bottom: 34px; display: none;
+    border-radius: 14px 14px 55px 55px;
+    background: radial-gradient(circle at 50% 40%, rgba(120,180,255,.35), rgba(40,90,180,.15));
+    border: 3px solid rgba(160,210,255,.7);
+    box-shadow: 0 0 25px rgba(100,170,255,.6);
+    align-items: center; justify-content: center;
+    font-size: 36px;
+    animation: shieldIn .3s;
   }
-  .lunge-left { animation: lungeL .35s; }
-  @keyframes lungeL {
-    0% { transform: translateX(0); }
-    40% { transform: translateX(-70px) scale(1.06); }
-    100% { transform: translateX(0); }
-  }
-  .flash-red { filter: drop-shadow(0 0 10px red) brightness(1.6) saturate(2) hue-rotate(-30deg); }
-  .die { animation: die .9s forwards; }
-  @keyframes die {
-    to { transform: translateY(60px) rotate(80deg); opacity: 0; }
-  }
+  #heroShield { left: calc(4% + 105px); }
+  #monShield { right: calc(4% + 105px); }
+  .shield.pulse { animation: shieldHit .3s; border-color: #fff; box-shadow: 0 0 35px rgba(200,230,255,.9); }
+  @keyframes shieldIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+  @keyframes shieldHit { 50% { transform: scale(1.12); } }
+
   .dmg-num {
-    position: absolute; font-weight: bold; pointer-events: none;
+    position: absolute; font-weight: bold; pointer-events: none; z-index: 6;
     text-shadow: 0 0 6px #000, 2px 2px 0 #000;
     animation: floatUp 1s forwards;
+  }
+  @keyframes floatUp { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
+
+  /* След удара: анемо-полумесяц Кадзухи и пыльный замах хиличурла */
+  .crescent {
+    position: absolute; width: 110px; height: 110px; z-index: 5; pointer-events: none;
+    border-radius: 50%;
+    border-top: 7px solid #9ff5c8;
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 7px solid transparent;
+    filter: drop-shadow(0 0 8px #4ade80);
+    animation: crescentSpin .4s forwards;
+  }
+  .crescent.dust {
+    border-top-color: #d8b98a;
+    filter: drop-shadow(0 0 8px #a07840);
+  }
+  @keyframes crescentSpin {
+    from { opacity: 1; transform: rotate(-40deg) scale(.7); }
+    to   { opacity: 0; transform: rotate(80deg) scale(1.5); }
+  }
+
+  /* ===== Колесо зон ===== */
+  #wheelWrap {
+    position: absolute; left: 50%; top: 52%;
+    transform: translate(-50%, -50%);
+    width: clamp(150px, 26vw, 200px); height: clamp(150px, 26vw, 200px);
     z-index: 5;
   }
-  @keyframes floatUp {
-    from { transform: translateY(0) scale(1); opacity: 1; }
-    to   { transform: translateY(-70px) scale(1.5); opacity: 0; }
+  #wheel {
+    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    border: 6px solid;
+    border-image: radial-gradient(circle, #f4d78a, #a06a1e 60%, #6b3f0e) 1;
+    box-shadow: 0 0 20px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.5);
+    background: #5a0a0a;
   }
-  .slash {
-    position: absolute; width: 80px; height: 4px;
-    background: linear-gradient(90deg, transparent, #fff, transparent);
-    border-radius: 2px; pointer-events: none; z-index: 4;
-    animation: slashFade .3s forwards;
+  .zone {
+    height: 33.334%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(10px, 1.8vw, 13px); font-weight: bold; color: #ffe9b0;
+    text-shadow: 1px 1px 2px #000; cursor: pointer;
+    transition: filter .2s; border: none; font-family: inherit;
+    width: 100%;
   }
-  @keyframes slashFade { to { opacity: 0; transform: scaleX(1.6); } }
-  .panel {
-    width: min(700px, 96vw);
-    display: flex; gap: 10px; margin: 10px 0;
+  .zone:nth-child(1) { background: linear-gradient(#7a1414, #9a2020); }
+  .zone:nth-child(2) { background: linear-gradient(#6b0f0f, #8a1818); }
+  .zone:nth-child(3) { background: linear-gradient(#5a0a0a, #7a1414); }
+  .zone:hover { filter: brightness(1.4); }
+  .zone.sel { box-shadow: inset 0 0 18px rgba(255,220,120,.9); filter: brightness(1.5); outline: 2px solid #ffe9b0; }
+  #wheelCore {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 34%; height: 34%; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #6ab0ff, #1a4a9a 70%);
+    border: 4px solid #e8c878; box-shadow: 0 0 14px rgba(80,150,255,.7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 3vw, 26px); pointer-events: none;
   }
-  .bar-wrap { flex: 1; }
-  .bar-label { font-size: 13px; margin-bottom: 3px; text-shadow: 1px 1px 2px #000; }
-  .bar {
-    height: 20px; background: #1c1226;
-    border: 2px solid #6b4a8a; border-radius: 10px; overflow: hidden;
+  #timer {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    font-size: 20px; font-weight: bold; color: #ffe9b0;
+    text-shadow: 0 0 8px #ffb347, 2px 2px 2px #000; z-index: 6;
   }
-  .bar-fill {
-    height: 100%; transition: width .4s ease;
-    border-radius: 8px 0 0 8px;
+  #potions {
+    position: absolute; right: 8px; top: 8px; z-index: 6;
+    font-size: 14px; color: #ffe9b0; text-shadow: 1px 1px 2px #000;
   }
-  #heroHp .bar-fill { background: linear-gradient(90deg, #4caf50, #8bd34a); }
-  #monHp .bar-fill  { background: linear-gradient(90deg, #b71c1c, #ff7043); }
-  #actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
-  button {
-    font-family: inherit; font-size: 15px; padding: 10px 20px;
-    background: linear-gradient(#5a3d7a, #3a2550);
-    color: #ffd77a; border: 2px solid #8a63b0; border-radius: 10px;
+
+  /* ===== Панель действий ===== */
+  #actions {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 8px 4px;
+  }
+  button.act {
+    font-family: inherit; font-size: 14px; padding: 10px 16px;
+    background: linear-gradient(#8a5a14, #5a3810);
+    color: #ffe9b0; border: 2px solid #e8c878; border-radius: 10px;
     cursor: pointer; transition: transform .1s, box-shadow .1s;
-    box-shadow: 0 3px 0 #221633;
+    box-shadow: 0 3px 0 #2a1804, inset 0 1px 0 rgba(255,230,160,.4);
   }
-  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #221633, 0 0 14px rgba(200,140,255,.5); }
-  button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #221633; }
-  button:disabled { opacity: .45; cursor: default; }
+  button.act:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #2a1804, 0 0 14px rgba(255,215,120,.5); }
+  button.act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #2a1804; }
+  button.act:disabled { opacity: .4; cursor: default; }
+  button.act.blockBtn { background: linear-gradient(#1a4a9a, #10307a); }
+
   #log {
-    width: min(700px, 96vw); height: 90px;
-    background: rgba(10,6,20,.8); border: 1px solid #4a3560;
-    border-radius: 10px; padding: 8px 12px;
-    font-size: 13px; overflow-y: auto; margin-bottom: 10px;
+    height: 84px; background: rgba(10,6,20,.8);
+    border: 1px solid #6b4a1a; border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; overflow-y: auto; margin: 4px;
   }
   #log div { margin: 2px 0; }
   #log .crit { color: #ffb347; font-weight: bold; }
-  #log .hero { color: #9be89b; }
-  #log .mon { color: #ff8a80; }
+  #log .hero { color: #b8e8b8; }
+  #log .mon { color: #ffb0a8; }
+  #log .info { color: #c8b890; }
+
   #overlay {
-    position: absolute; inset: 0; display: none;
+    position: absolute; inset: 0; display: none; z-index: 10;
     align-items: center; justify-content: center; flex-direction: column;
-    background: rgba(5,3,10,.85); z-index: 10; text-align: center;
+    background: rgba(5,3,10,.85);
   }
-  #overlay h2 { font-size: 34px; color: #ffd77a; text-shadow: 0 0 20px #ff8c00; margin-bottom: 16px; }
+  #overlay h2 { font-size: 30px; color: #ffe9b0; text-shadow: 0 0 20px #ffb347; margin-bottom: 14px; }
 </style>
 </head>
 <body>
-<h1>🐉 Легенда: Наследие Драконов</h1>
+<div id="frame">
 
-<div id="arena">
-  <div class="fighter" id="hero">
-    <svg class="sprite" viewBox="0 0 100 130">
-      <ellipse cx="50" cy="122" rx="34" ry="7" fill="rgba(0,0,0,.45)"/>
-      <path d="M35 118 L30 70 Q50 60 70 70 L65 118 Z" fill="#3d6fb4"/>
-      <path d="M30 70 L20 42 Q30 34 42 40 L48 62 Z" fill="#4a80c4"/>
-      <path d="M70 70 L82 44 Q72 36 60 42 L54 62 Z" fill="#4a80c4"/>
-      <circle cx="50" cy="52" r="16" fill="#e8c9a0"/>
-      <path d="M34 50 Q50 42 66 50 L66 44 Q50 34 34 44 Z" fill="#5a3d1f"/>
-      <circle cx="44" cy="52" r="2.5" fill="#222"/>
-      <circle cx="56" cy="52" r="2.5" fill="#222"/>
-      <path d="M46 60 Q50 64 54 60" stroke="#8a5a3a" stroke-width="2" fill="none"/>
-      <rect x="36" y="64" width="28" height="8" rx="3" fill="#8a63b0"/>
-      <rect x="26" y="30" width="6" height="62" rx="3" fill="#7a5a3a"/>
-      <path d="M26 30 Q40 24 52 30 L40 36 Z" fill="#c0c8d8"/>
-      <path d="M22 28 L14 34 L24 36 Z" fill="#ffd77a"/>
-      <circle cx="40" cy="58" r="2" fill="#e04848" opacity=".5"/>
-    </svg>
+  <div id="topbar">
+    <div class="fighter-head">
+      <span class="lvl">90</span><span class="pname">Кадзуха</span>
+      <div class="statbar hp"><div class="fill" id="heroHpF" style="width:100%"></div><div class="txt" id="heroHpT">300/300</div></div>
+      <div class="statbar mp"><div class="fill" style="width:100%"></div><div class="txt">50/50</div></div>
+    </div>
+    <div id="vs">VS</div>
+    <div class="fighter-head right">
+      <span class="pname">Хиличурл</span><span class="lvl">40</span>
+      <div class="statbar hp"><div class="fill" id="monHpF" style="width:100%"></div><div class="txt" id="monHpT">320/320</div></div>
+      <div class="statbar mp"><div class="fill" style="width:100%"></div><div class="txt">40/40</div></div>
+    </div>
   </div>
-  <div class="fighter" id="monster">
-    <svg class="sprite" viewBox="0 0 120 140">
-      <ellipse cx="60" cy="132" rx="44" ry="8" fill="rgba(0,0,0,.5)"/>
-      <path d="M25 128 L18 60 Q60 45 102 60 L95 128 Z" fill="#5a5f6e"/>
-      <ellipse cx="42" cy="80" rx="8" ry="11" fill="#6d7385"/>
-      <ellipse cx="78" cy="80" rx="8" ry="11" fill="#6d7385"/>
-      <path d="M30 58 Q60 30 90 58 L84 66 Q60 48 36 66 Z" fill="#767c8e"/>
-      <circle cx="60" cy="46" r="16" fill="#6d7385"/>
-      <path d="M46 42 Q60 30 74 42 L70 48 Q60 40 50 48 Z" fill="#4d5260"/>
-      <circle cx="54" cy="46" r="4" fill="#ff5722"/>
-      <circle cx="66" cy="46" r="4" fill="#ff5722"/>
-      <circle cx="54" cy="46" r="1.8" fill="#ffcc80"/>
-      <circle cx="66" cy="46" r="1.8" fill="#ffcc80"/>
-      <path d="M52 55 Q60 62 68 55" stroke="#2a2e38" stroke-width="2.5" fill="none"/>
-      <path d="M53 55 L54 60 M57 56 L57 61 M61 56 L61 61 M65 55 L64 60" stroke="#e8e8e8" stroke-width="1.5"/>
-      <path d="M44 30 L40 14 L50 28 M76 30 L80 14 L70 28" fill="#3a3f4c"/>
-      <path d="M20 66 L4 84 L22 82 M100 66 L116 84 L98 82" fill="#5a5f6e"/>
-    </svg>
+
+  <div id="arena">
+    <div class="fighter" id="hero">
+      <img class="sprite" id="heroImg" alt="Кадзуха">
+      <div class="fallback-emoji" id="heroEmoji">⚔️</div>
+    </div>
+    <div class="shield" id="heroShield">🛡️</div>
+    <div class="fighter" id="monster">
+      <img class="sprite" id="monsterImg" alt="Хиличурл">
+      <div class="fallback-emoji" id="monsterEmoji">👹</div>
+    </div>
+    <div class="shield" id="monShield">🛡️</div>
+
+    <div id="wheelWrap">
+      <div id="wheel">
+        <button class="zone" onclick="zoneAttack(0)">ВЕРХ</button>
+        <button class="zone" onclick="zoneAttack(1)">ЦЕНТР</button>
+        <button class="zone" onclick="zoneAttack(2)">НИЗ</button>
+      </div>
+      <div id="wheelCore">⚔️</div>
+    </div>
+
+    <div id="timer">00:10</div>
+    <div id="potions">🧪 x<span id="potCount">3</span></div>
+
+    <div id="overlay">
+      <h2 id="overlayText">Победа!</h2>
+      <button class="act" onclick="restart()">Играть снова</button>
+    </div>
   </div>
-  <div id="overlay">
-    <h2 id="overlayText">Победа!</h2>
-    <button onclick="restart()">Играть снова</button>
+
+  <div id="actions">
+    <button class="act" id="btnTop" onclick="zoneAttack(0)">⬆️ Удар в верх</button>
+    <button class="act" id="btnMid" onclick="zoneAttack(1)">⌁ Удар по центру</button>
+    <button class="act" id="btnBot" onclick="zoneAttack(2)">⬇️ Удар в низ</button>
+    <button class="act blockBtn" id="btnBlock" onclick="doBlock()">🛡️ Блок (-80% урона)</button>
+    <button class="act" id="btnPotion" onclick="heal()">🧪 Зелье</button>
   </div>
+
+  <div id="log"></div>
 </div>
-
-<div class="panel">
-  <div class="bar-wrap">
-    <div class="bar-label">⚔️ Герой</div>
-    <div class="bar" id="heroHp"><div class="bar-fill" style="width:100%"></div></div>
-  </div>
-  <div class="bar-wrap">
-    <div class="bar-label" style="text-align:right">Древний Голем 👹</div>
-    <div class="bar" id="monHp"><div class="bar-fill" style="width:100%; margin-left:auto"></div></div>
-  </div>
-</div>
-
-<div id="actions">
-  <button id="btnAtk" onclick="heroAttack()">⚔️ Атака</button>
-  <button id="btnFire" onclick="fireBreath()">🔥 Огненное дыхание</button>
-  <button id="btnPotion" onclick="heal()">🧪 Зелье (<span id="potCount">3</span>)</button>
-</div>
-
-<div id="log"></div>
 
 <script>
-const hero = { hp: 100, maxHp: 100, atk: [10, 18] };
-const monster = { hp: 140, maxHp: 140, atk: [8, 15], alive: true };
-let potions = 3, fireCd = 0, turn = 1, busy = false;
+/* ================= НАСТРОЙКА ПЕРСОНАЖЕЙ =================
+   FLIP: если боец стоит спиной — поменяй true/false,
+   картинка отразится зеркально. */
+const FLIP = { hero: false, monster: false };
+
+const SPRITES = {
+  hero: [
+    // Полный официальный wish-арт Кадзухи с вики Genshin Impact
+    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Character_Kaedehara_Kazuha_Full_Wish.png',
+    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Kaedehara_Kazuha_Card.png'
+  ],
+  monster: [
+    // Рендер хиличурла с вики Genshin Impact
+    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Enemy_Hilichurl.png',
+    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Hilichurl.png'
+  ]
+};
+
+/* ================= СОСТОЯНИЕ БОЯ ================= */
+const ZONES = ['ВЕРХ', 'ЦЕНТР', 'НИЗ'];
+const hero = { hp: 300, maxHp: 300, atk: [22, 38] };
+const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.35 };
+let potions = 3, busy = false, timerId = null, timeLeft = 10;
 
 const heroEl = document.getElementById('hero');
 const monEl = document.getElementById('monster');
 const logEl = document.getElementById('log');
+const heroShield = document.getElementById('heroShield');
+const monShield = document.getElementById('monShield');
+const zoneBtns = document.querySelectorAll('.zone');
 
-for (let i = 0; i < 25; i++) {
-  const e = document.createElement('div');
-  e.className = 'ember';
-  e.style.left = Math.random() * 100 + '%';
-  e.style.bottom = '-5px';
-  e.style.animationDuration = (3 + Math.random() * 4) + 's';
-  e.style.animationDelay = Math.random() * 5 + 's';
-  document.getElementById('arena').appendChild(e);
+/* Падающие кленовые листья — фирменный антураж Кадзухи */
+for (let i = 0; i < 14; i++) {
+  const l = document.createElement('div');
+  l.className = 'leaf';
+  l.textContent = '🍁';
+  l.style.left = Math.random() * 96 + '%';
+  l.style.animationDuration = (5 + Math.random() * 5) + 's';
+  l.style.animationDelay = Math.random() * 6 + 's';
+  l.style.fontSize = (10 + Math.random() * 8) + 'px';
+  document.getElementById('arena').appendChild(l);
 }
 
+/* Загрузка спрайтов с резервными источниками и эмодзи-заглушкой */
+function setupSprite(imgId, emojiId, sources) {
+  const img = document.getElementById(imgId);
+  const emoji = document.getElementById(emojiId);
+  let i = 0;
+  img.onerror = () => {
+    i++;
+    if (i < sources.length) img.src = sources[i];
+    else { img.style.display = 'none'; emoji.style.display = 'flex'; }
+  };
+  img.src = sources[0];
+}
+setupSprite('heroImg', 'heroEmoji', SPRITES.hero);
+setupSprite('monsterImg', 'monsterEmoji', SPRITES.monster);
+if (FLIP.hero) document.getElementById('heroImg').style.transform = 'scaleX(-1)';
+if (FLIP.monster) document.getElementById('monsterImg').style.transform = 'scaleX(-1)';
+
+/* ================= УТИЛИТЫ ================= */
 function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function log(msg, cls = '') {
   const d = document.createElement('div');
-  d.className = cls;
-  d.textContent = msg;
-  logEl.appendChild(d);
-  logEl.scrollTop = logEl.scrollHeight;
+  d.className = cls; d.textContent = msg;
+  logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
 }
 function updateBars() {
-  document.querySelector('#heroHp .bar-fill').style.width = Math.max(0, hero.hp / hero.maxHp * 100) + '%';
-  document.querySelector('#monHp .bar-fill').style.width = Math.max(0, monster.hp / monster.maxHp * 100) + '%';
+  document.getElementById('heroHpF').style.width = Math.max(0, hero.hp / hero.maxHp * 100) + '%';
+  document.getElementById('monHpF').style.width = Math.max(0, monster.hp / monster.maxHp * 100) + '%';
+  document.getElementById('heroHpT').textContent = Math.max(0, hero.hp) + '/' + hero.maxHp;
+  document.getElementById('monHpT').textContent = Math.max(0, monster.hp) + '/' + monster.maxHp;
 }
 function popDmg(target, text, color, big = false) {
   const rect = target.getBoundingClientRect();
   const arena = document.getElementById('arena').getBoundingClientRect();
   const d = document.createElement('div');
-  d.className = 'dmg-num';
-  d.textContent = text;
+  d.className = 'dmg-num'; d.textContent = text;
   d.style.left = (rect.left - arena.left + rect.width / 2 - 20) + 'px';
-  d.style.top = (rect.top - arena.top + 20) + 'px';
+  d.style.top = (rect.top - arena.top + 30) + 'px';
   d.style.fontSize = big ? '26px' : '18px';
   d.style.color = color;
   document.getElementById('arena').appendChild(d);
   setTimeout(() => d.remove(), 1000);
-}
-function slashAt(el) {
-  const rect = el.getBoundingClientRect();
-  const arena = document.getElementById('arena').getBoundingClientRect();
-  const s = document.createElement('div');
-  s.className = 'slash';
-  s.style.left = (rect.left - arena.left + rect.width / 2 - 40) + 'px';
-  s.style.top = (rect.top - arena.top + rect.height / 2) + 'px';
-  document.getElementById('arena').appendChild(s);
-  setTimeout(() => s.remove(), 350);
 }
 function hitAnim(el) {
   el.classList.remove('shake', 'flash-red');
@@ -260,123 +403,200 @@ function hitAnim(el) {
   el.classList.add('shake', 'flash-red');
   setTimeout(() => el.classList.remove('flash-red'), 300);
 }
-function setButtons(state) {
-  ['btnAtk', 'btnFire', 'btnPotion'].forEach(id => document.getElementById(id).disabled = !state);
+function shieldHit(el) {
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 320);
 }
+/* След удара: зелёный анемо-полумесяц или пыльный замах */
+function crescentAt(target, dust = false) {
+  const rect = target.getBoundingClientRect();
+  const arena = document.getElementById('arena').getBoundingClientRect();
+  const c = document.createElement('div');
+  c.className = 'crescent' + (dust ? ' dust' : '');
+  c.style.left = (rect.left - arena.left + rect.width / 2 - 55) + 'px';
+  c.style.top = (rect.top - arena.top + rect.height / 3 - 55) + 'px';
+  document.getElementById('arena').appendChild(c);
+  setTimeout(() => c.remove(), 420);
+}
+function setButtons(state) {
+  ['btnTop', 'btnMid', 'btnBot', 'btnBlock', 'btnPotion'].forEach(id => document.getElementById(id).disabled = !state);
+  document.getElementById('btnPotion').disabled = !state || potions <= 0;
+  zoneBtns.forEach(z => z.classList.remove('sel'));
+}
+function showShield(el, on) { el.style.display = on ? 'flex' : 'none'; }
+
+/* Таймер на ход: 10 секунд, иначе ход сгорает */
+function startTimer() {
+  clearInterval(timerId);
+  timeLeft = 10;
+  document.getElementById('timer').textContent = '00:10';
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').textContent = '00:' + String(Math.max(0, timeLeft)).padStart(2, '0');
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      if (!busy) { log('⏳ Время вышло — ход сгорает!', 'info'); busy = true; setButtons(false); resolveTurn(null); }
+    }
+  }, 1000);
+}
+
 function endCheck() {
   if (monster.hp <= 0 && monster.alive) {
     monster.alive = false;
     monEl.classList.add('die');
-    log('💥 Древний Голем повержен! Победа!', 'crit');
+    showShield(monShield, false);
+    log('⚔️ Хиличурл повержен! Победа!', 'crit');
     document.getElementById('overlayText').textContent = '🏆 Победа!';
+    clearInterval(timerId);
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
     return true;
   }
   if (hero.hp <= 0) {
     heroEl.classList.add('die');
-    log('💀 Герой пал...', 'mon');
+    showShield(heroShield, false);
+    log('💀 Кадзуха пал...', 'mon');
     document.getElementById('overlayText').textContent = '☠️ Поражение';
+    clearInterval(timerId);
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
     return true;
   }
   return false;
 }
 
-function heroAttack() {
+/* ===== Ходы =====
+   Каждый боец выбирает: удар (в зону) ИЛИ блок.
+   Блок режет входящий урон на 80% (минимум 1), независимо от зоны.
+   Выбор разыгрывается одновременно. */
+
+function zoneAttack(zone) {
   if (busy) return;
-  busy = true; setButtons(false);
-  heroEl.classList.add('lunge');
-  slashAt(monEl);
-  const crit = Math.random() < 0.2;
-  let dmg = rand(...hero.atk);
-  if (crit) dmg = Math.round(dmg * 2);
-  monster.hp -= dmg;
-  setTimeout(() => {
-    hitAnim(monEl);
-    popDmg(monEl, '-' + dmg, crit ? '#ffb347' : '#fff', crit);
-    log((crit ? '⚡ КРИТ! ' : '') + `Герой бьёт Голема на ${dmg} урона`, crit ? 'crit' : 'hero');
-    updateBars();
-    heroEl.classList.remove('lunge');
-    if (!endCheck()) setTimeout(monsterTurn, 650);
-  }, 250);
+  busy = true; clearInterval(timerId); setButtons(false);
+  zoneBtns[zone].classList.add('sel');
+  resolveTurn({ type: 'attack', zone });
 }
 
-function fireBreath() {
-  if (busy || fireCd > 0) return;
-  busy = true; setButtons(false);
-  heroEl.classList.add('lunge');
-  popDmg(monEl, '🔥🔥🔥', '#ff7043', true);
-  let total = 0;
-  for (let i = 0; i < 3; i++) {
-    const d = rand(6, 12);
-    total += d;
-    monster.hp -= d;
-    setTimeout(() => {
-      hitAnim(monEl);
-      popDmg(monEl, '-' + d, '#ff5722');
-      updateBars();
-    }, i * 250);
-  }
-  fireCd = 2;
+function doBlock() {
+  if (busy) return;
+  busy = true; clearInterval(timerId); setButtons(false);
+  resolveTurn({ type: 'block' });
+}
+
+/* Решение врага: бьёт в случайную зону или ставит блок.
+   Если у хиличурла мало HP — чаще блокирует. */
+function enemyChoose() {
+  if (monster.hp < monster.maxHp * 0.25 && Math.random() < 0.6) return { type: 'block' };
+  if (Math.random() < monster.blockChance) return { type: 'block' };
+  return { type: 'attack', zone: rand(0, 2) };
+}
+
+/* Одновременный розыгрыш хода */
+function resolveTurn(heroAction) {
+  const enemyAction = enemyChoose();
+
+  if (heroAction && heroAction.type === 'attack') heroEl.classList.add('lunge');
+  if (enemyAction.type === 'attack') monEl.classList.add('lunge-left');
+
   setTimeout(() => {
-    log(`🔥 Огненное дыхание обжигает Голема на ${total} урона`, 'hero');
-    heroEl.classList.remove('lunge');
-    if (!endCheck()) setTimeout(monsterTurn, 650);
-  }, 800);
+    /* --- Действие Кадзухи --- */
+    if (heroAction && heroAction.type === 'attack') {
+      const crit = Math.random() < 0.15;
+      let heroDmg = rand(...hero.atk);
+      if (crit) heroDmg = Math.round(heroDmg * 2);
+      crescentAt(monEl);
+      if (enemyAction.type === 'block') {
+        heroDmg = Math.max(1, Math.round(heroDmg * 0.2));
+        showShield(monShield, true); shieldHit(monShield);
+        popDmg(monEl, 'БЛОК!', '#7ab8ff', true);
+        log(`Кадзуха бьёт в ${ZONES[heroAction.zone]}, но хиличурл в блоке — урон ${heroDmg}`, 'mon');
+      } else {
+        popDmg(monEl, '-' + heroDmg, crit ? '#ffb347' : '#fff', crit);
+        log((crit ? '⚡ КРИТ! ' : '') + `Удар Кадзухи в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
+      }
+      hitAnim(monEl);
+      monster.hp -= heroDmg;
+      heroEl.classList.remove('lunge');
+    } else if (heroAction && heroAction.type === 'block') {
+      showShield(heroShield, true);
+      log('🛡️ Кадзуха встал в блок (-80% урона)', 'info');
+    } else {
+      log('Кадзуха медлит и теряет ход...', 'info');
+    }
+
+    /* --- Действие хиличурла --- */
+    if (enemyAction.type === 'attack' && monster.hp > 0) {
+      let monDmg = rand(...monster.atk);
+      crescentAt(heroEl, true);
+      if (heroAction && heroAction.type === 'block') {
+        monDmg = Math.max(1, Math.round(monDmg * 0.2));
+        showShield(heroShield, true); shieldHit(heroShield);
+        popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
+        log(`Хиличурл бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
+      } else {
+        popDmg(heroEl, '-' + monDmg, '#ff8a80');
+        log(`👹 Хиличурл бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
+      }
+      hitAnim(heroEl);
+      hero.hp -= monDmg;
+      monEl.classList.remove('lunge-left');
+    } else if (enemyAction.type === 'block') {
+      showShield(monShield, true);
+      if (!heroAction || heroAction.type !== 'attack') log('👹 Хиличурл тоже встал в блок — раунд впустую', 'info');
+    }
+
+    updateBars();
+
+    setTimeout(() => {
+      showShield(heroShield, false);
+      showShield(monShield, false);
+      zoneBtns.forEach(z => z.classList.remove('sel'));
+      if (!endCheck()) {
+        busy = false; setButtons(true);
+        document.getElementById('btnPotion').disabled = potions <= 0;
+        startTimer();
+      }
+    }, 500);
+  }, 300);
 }
 
 function heal() {
   if (busy || potions <= 0) return;
-  busy = true; setButtons(false);
-  const amount = rand(20, 35);
-  hero.hp = Math.min(hero.maxHp, hero.hp + amount);
+  busy = true; clearInterval(timerId); setButtons(false);
   potions--;
   document.getElementById('potCount').textContent = potions;
+  const amount = rand(40, 70);
+  hero.hp = Math.min(hero.maxHp, hero.hp + amount);
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Герой восстанавливает ${amount} HP`, 'hero');
+  log(`🧪 Зелье восстанавливает ${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
   updateBars();
-  setTimeout(monsterTurn, 650);
-}
-
-function monsterTurn() {
-  fireCd = Math.max(0, fireCd - 1);
-  if (fireCd === 0) document.getElementById('btnFire').textContent = '🔥 Огненное дыхание';
-  else document.getElementById('btnFire').textContent = '🔥 Перезарядка (' + fireCd + ')';
-  document.getElementById('btnPotion').disabled = potions === 0;
-  if (monster.hp <= 0) { busy = false; return; }
-  monEl.classList.add('lunge-left');
-  const dmg = rand(...monster.atk);
-  hero.hp -= dmg;
-  setTimeout(() => {
-    slashAt(heroEl);
-    hitAnim(heroEl);
-    popDmg(heroEl, '-' + dmg, '#ff8a80');
-    log(`👹 Голем бьёт героя на ${dmg} урона`, 'mon');
-    updateBars();
-    monEl.classList.remove('lunge-left');
-    turn++;
-    if (!endCheck()) { busy = false; setButtons(true); document.getElementById('btnPotion').disabled = potions === 0; }
-  }, 250);
+  resolveTurn({ type: 'potion' });
 }
 
 function restart() {
   hero.hp = hero.maxHp;
   monster.hp = monster.maxHp;
   monster.alive = true;
-  potions = 3; fireCd = 0;
+  potions = 3;
   document.getElementById('potCount').textContent = 3;
-  document.getElementById('btnFire').textContent = '🔥 Огненное дыхание';
   heroEl.classList.remove('die');
   monEl.classList.remove('die');
+  /* Восстановить картинки, если бойцы умирали */
+  ['heroImg', 'monsterImg'].forEach(id => {
+    const img = document.getElementById(id);
+    img.style.display = '';
+  });
   logEl.innerHTML = '';
   document.getElementById('overlay').style.display = 'none';
   updateBars();
   setButtons(true);
-  log('Бой начался! Древний Голем пробуждается...');
+  log('Бой начался! Кадзуха против хиличурла — выбери удар в зону или блок.', 'info');
+  startTimer();
 }
 
 updateBars();
-log('Бой начался! Древний Голем пробуждается...');
+log('Бой начался! Кадзуха против хиличурла — выбери удар в зону или блок.', 'info');
+startTimer();
 </script>
 </body>
 </html>
