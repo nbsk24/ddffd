@@ -120,7 +120,6 @@
     0%, 100% { transform: translateY(0) scale(1); }
     50%      { transform: translateY(-5px) scale(1.012); }
   }
-  /* Моргание маски Олега Монгола */
   #monEyes { animation: blink 4.5s infinite; }
   @keyframes blink {
     0%, 92%, 100% { opacity: 1; }
@@ -131,6 +130,13 @@
     align-items: flex-end; justify-content: center;
     font-size: 84px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
     animation: breathe 3.2s ease-in-out infinite;
+  }
+
+  /* Хмель: героиня слегка покачивается, пока действует водочка */
+  .drunk { animation: sway 1.2s ease-in-out infinite !important; }
+  @keyframes sway {
+    0%, 100% { transform: translateX(-3px) rotate(.8deg); }
+    50%      { transform: translateX(3px) rotate(-.8deg); }
   }
 
   .shake { animation: shake .3s !important; }
@@ -148,20 +154,20 @@
   .die { animation: die .9s forwards !important; }
   @keyframes die { to { transform: translateY(70px) rotate(80deg); opacity: 0; } }
 
-  /* Блок-щит */
+  /* Блок-щит: показывается на высоте закрытой зоны */
   .shield {
-    position: absolute; width: 120px; height: 140px; z-index: 3;
-    bottom: 34px; display: none;
-    border-radius: 14px 14px 55px 55px;
+    position: absolute; width: 120px; height: 110px; z-index: 3;
+    display: none;
+    border-radius: 14px 14px 45px 45px;
     background: radial-gradient(circle at 50% 40%, rgba(120,180,255,.35), rgba(40,90,180,.15));
     border: 3px solid rgba(160,210,255,.7);
     box-shadow: 0 0 25px rgba(100,170,255,.6);
     align-items: center; justify-content: center;
-    font-size: 36px;
+    font-size: 34px;
     animation: shieldIn .3s;
   }
-  #heroShield { left: calc(4% + 150px); }
-  #monShield { right: calc(4% + 105px); }
+  #heroShield { left: calc(4% + 90px); }
+  #monShield { right: calc(4% + 90px); }
   .shield.pulse { animation: shieldHit .3s; border-color: #fff; box-shadow: 0 0 35px rgba(200,230,255,.9); }
   @keyframes shieldIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
   @keyframes shieldHit { 50% { transform: scale(1.12); } }
@@ -173,7 +179,6 @@
   }
   @keyframes floatUp { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
 
-  /* След удара */
   .crescent {
     position: absolute; width: 110px; height: 110px; z-index: 5; pointer-events: none;
     border-radius: 50%;
@@ -194,15 +199,22 @@
   #potions {
     position: absolute; right: 8px; top: 8px; z-index: 6;
     font-size: 14px; color: #ffe9b0; text-shadow: 1px 1px 2px #000;
+    display: flex; align-items: center; gap: 4px;
   }
+  .bottle { width: 20px; height: 30px; }
 
-  /* ===== Панель действий ===== */
+  /* ===== Панель действий: две линии выбора + ход ===== */
   #actions {
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
     padding: 8px 4px;
   }
+  .zone-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .zone-label {
+    font-size: 13px; color: #ffe9b0; text-shadow: 1px 1px 2px #000;
+    min-width: 74px; text-align: right;
+  }
   button.act {
-    font-family: inherit; font-size: 14px; padding: 10px 16px;
+    font-family: inherit; font-size: 14px; padding: 9px 14px;
     background: linear-gradient(#8a5a14, #5a3810);
     color: #ffe9b0; border: 2px solid #e8c878; border-radius: 10px;
     cursor: pointer; transition: transform .1s, box-shadow .1s;
@@ -216,6 +228,12 @@
     outline: 3px solid #ffe9b0;
     box-shadow: 0 0 16px rgba(255,215,120,.8), 0 3px 0 #2a1804;
   }
+  button.act.go {
+    background: linear-gradient(#a01a0a, #5a0a00);
+    font-weight: bold; letter-spacing: 1px; padding: 11px 34px;
+  }
+  button.act.go:disabled { opacity: .35; }
+  button.act.vodka { display: flex; align-items: center; gap: 6px; background: linear-gradient(#5a7a14, #2a4a08); }
 
   #log {
     height: 84px; background: rgba(10,6,20,.8);
@@ -227,6 +245,7 @@
   #log .hero { color: #b8e8b8; }
   #log .mon { color: #ffb0a8; }
   #log .info { color: #c8b890; }
+  #log .vodka { color: #e8d878; }
 
   #overlay {
     position: absolute; inset: 0; display: none; z-index: 10;
@@ -292,7 +311,19 @@
     </div>
     <div class="shield" id="monShield">🛡️</div>
 
-    <div id="potions">🧪 x<span id="potCount">3</span></div>
+    <!-- Иконка бутылки водки нарисована прямо в коде -->
+    <div id="potions">
+      <svg class="bottle" viewBox="0 0 40 60">
+        <rect x="15" y="1" width="10" height="7" rx="1.5" fill="#b8c0c8" stroke="#8890a0" stroke-width="1"/>
+        <path d="M17 8 L17 16 Q10 20 10 26 L10 54 Q10 58 14 58 L26 58 Q30 58 30 54 L30 26 Q30 20 23 16 L23 8 Z"
+              fill="rgba(215,232,244,.45)" stroke="#9ab4c8" stroke-width="1.5"/>
+        <path d="M12 27 L28 27 L28 53 Q28 55 26 55 L14 55 Q12 55 12 53 Z" fill="rgba(235,244,250,.55)"/>
+        <rect x="12" y="34" width="16" height="13" rx="1.5" fill="#f4f0e6"/>
+        <rect x="12" y="38" width="16" height="3" fill="#a01a0a"/>
+        <rect x="12" y="43" width="16" height="2" fill="#c8a020"/>
+      </svg>
+      x<span id="potCount">3</span>
+    </div>
 
     <div id="overlay">
       <h2 id="overlayText">Победа!</h2>
@@ -301,11 +332,33 @@
   </div>
 
   <div id="actions">
-    <button class="act" id="btnTop" onclick="zoneAttack(0)">⬆️ Удар в верх</button>
-    <button class="act" id="btnMid" onclick="zoneAttack(1)">⌁ Удар по центру</button>
-    <button class="act" id="btnBot" onclick="zoneAttack(2)">⬇️ Удар в низ</button>
-    <button class="act blockBtn" id="btnBlock" onclick="doBlock()">🛡️ Блок (-80% урона)</button>
-    <button class="act" id="btnPotion" onclick="heal()">🧪 Зелье</button>
+    <div class="zone-row">
+      <span class="zone-label">⚔️ Удар:</span>
+      <button class="act" id="atk0" onclick="pickAtk(0)">Верх</button>
+      <button class="act" id="atk1" onclick="pickAtk(1)">Центр</button>
+      <button class="act" id="atk2" onclick="pickAtk(2)">Низ</button>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label">🛡️ Блок:</span>
+      <button class="act blockBtn" id="blk0" onclick="pickBlk(0)">Верх</button>
+      <button class="act blockBtn" id="blk1" onclick="pickBlk(1)">Центр</button>
+      <button class="act blockBtn" id="blk2" onclick="pickBlk(2)">Низ</button>
+    </div>
+    <div class="zone-row">
+      <button class="act go" id="btnGo" onclick="fight()">В БОЙ!</button>
+      <button class="act vodka" id="btnVodka" onclick="drinkVodka()">
+        <svg class="bottle" viewBox="0 0 40 60">
+          <rect x="15" y="1" width="10" height="7" rx="1.5" fill="#b8c0c8" stroke="#8890a0" stroke-width="1"/>
+          <path d="M17 8 L17 16 Q10 20 10 26 L10 54 Q10 58 14 58 L26 58 Q30 58 30 54 L30 26 Q30 20 23 16 L23 8 Z"
+                fill="rgba(215,232,244,.45)" stroke="#9ab4c8" stroke-width="1.5"/>
+          <path d="M12 27 L28 27 L28 53 Q28 55 26 55 L14 55 Q12 55 12 53 Z" fill="rgba(235,244,250,.55)"/>
+          <rect x="12" y="34" width="16" height="13" rx="1.5" fill="#f4f0e6"/>
+          <rect x="12" y="38" width="16" height="3" fill="#a01a0a"/>
+          <rect x="12" y="43" width="16" height="2" fill="#c8a020"/>
+        </svg>
+        Водочка
+      </button>
+    </div>
   </div>
 
   <div id="log"></div>
@@ -321,18 +374,27 @@ const SPRITES = {
   hero: ['hero.png']
 };
 
-/* ================= СОСТОЯНИЕ БОЯ ================= */
+/* ================= СОСТОЯНИЕ БОЯ =================
+   Механика: оба бойца одновременно выбирают зону УДАРА
+   и зону БЛОКА. Удар в закрытую зону — урона нет.
+   Водочка: лечит + бафф на следующий удар (x1.5),
+   но блок может дрогнуть (35%) и закрыть не ту зону. */
 const ZONES = ['ВЕРХ', 'ЦЕНТР', 'НИЗ'];
 const hero = { hp: 300, maxHp: 300, atk: [22, 38] };
-const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.3, alive: true };
+const monster = { hp: 320, maxHp: 320, atk: [18, 32], alive: true };
 let potions = 3, busy = false, gameOver = false;
+let attackZone = null, blockZone = null;
+let lastHeroAtk = null;   // память Олега о прошлом ударе Чики-Пики
+let vodkaBuff = false;    // действует ли хмель
 
 const heroEl = document.getElementById('hero');
 const monEl = document.getElementById('monster');
 const logEl = document.getElementById('log');
 const heroShield = document.getElementById('heroShield');
 const monShield = document.getElementById('monShield');
-const zoneBtns = ['btnTop', 'btnMid', 'btnBot'].map(id => document.getElementById(id));
+const atkBtns = [0, 1, 2].map(i => document.getElementById('atk' + i));
+const blkBtns = [0, 1, 2].map(i => document.getElementById('blk' + i));
+const btnGo = document.getElementById('btnGo');
 
 /* Падающие кленовые листья */
 for (let i = 0; i < 14; i++) {
@@ -402,31 +464,157 @@ function shieldHit(el) {
   el.classList.add('pulse');
   setTimeout(() => el.classList.remove('pulse'), 320);
 }
-function crescentAt(target, dust = false) {
+function crescentAt(target, zone, dust = false) {
   const rect = target.getBoundingClientRect();
   const arena = document.getElementById('arena').getBoundingClientRect();
   const c = document.createElement('div');
   c.className = 'crescent' + (dust ? ' dust' : '');
   c.style.left = (rect.left - arena.left + rect.width / 2 - 55) + 'px';
-  c.style.top = (rect.top - arena.top + rect.height / 3 - 55) + 'px';
+  c.style.top = (rect.top - arena.top + (zone === 0 ? 10 : zone === 1 ? 80 : 150)) + 'px';
   document.getElementById('arena').appendChild(c);
   setTimeout(() => c.remove(), 420);
 }
-function setButtons(state) {
-  ['btnTop', 'btnMid', 'btnBot', 'btnBlock', 'btnPotion'].forEach(id => document.getElementById(id).disabled = !state);
-  document.getElementById('btnPotion').disabled = !state || potions <= 0;
-  zoneBtns.forEach(b => b.classList.remove('sel'));
+function showShieldAt(el, zone) {
+  el.style.bottom = zone === 0 ? '52%' : zone === 1 ? '26%' : '4%';
+  el.style.display = 'flex';
 }
-function showShield(el, on) { el.style.display = on ? 'flex' : 'none'; }
+function hideShields() {
+  heroShield.style.display = 'none';
+  monShield.style.display = 'none';
+}
+function clearSelection() {
+  attackZone = null; blockZone = null;
+  atkBtns.forEach(b => b.classList.remove('sel'));
+  blkBtns.forEach(b => b.classList.remove('sel'));
+  updateGo();
+}
+function updateGo() {
+  btnGo.disabled = busy || gameOver || attackZone === null || blockZone === null;
+}
+function setButtons(state) {
+  atkBtns.concat(blkBtns).forEach(b => b.disabled = !state);
+  document.getElementById('btnVodka').disabled = !state || potions <= 0;
+  updateGo();
+}
 
-/* Проверка конца боя: ставит gameOver и один раз показывает итог */
+/* ===== Выбор зон ===== */
+function pickAtk(zone) {
+  if (busy || gameOver) return;
+  attackZone = zone;
+  atkBtns.forEach((b, i) => b.classList.toggle('sel', i === zone));
+  updateGo();
+}
+function pickBlk(zone) {
+  if (busy || gameOver) return;
+  blockZone = zone;
+  blkBtns.forEach((b, i) => b.classList.toggle('sel', i === zone));
+  updateGo();
+}
+
+/* ===== Основной ход: одновременный розыгрыш ===== */
+function fight() {
+  if (busy || gameOver) return;
+  if (attackZone === null || blockZone === null) {
+    log('Выбери зону удара и зону блока!', 'info');
+    return;
+  }
+  busy = true; setButtons(false);
+  const hAtk = attackZone, hBlk = blockZone;
+  const buffed = vodkaBuff;
+  if (buffed) {
+    vodkaBuff = false;
+    heroEl.classList.remove('drunk');
+  }
+  /* Хмель: блок может дрогнуть и закрыть не ту зону */
+  let realBlk = hBlk;
+  if (buffed && Math.random() < 0.35) {
+    realBlk = rand(0, 2);
+    log('🥃 Руки трясутся — блок дрогнул и встал не туда!', 'vodka');
+  }
+  const enemy = enemyChoose();
+  lastHeroAtk = hAtk;
+
+  /* --- Шаг 1: удар Чики-Пики против блока Олега --- */
+  heroEl.classList.add('lunge');
+  setTimeout(() => {
+    crescentAt(monEl, hAtk);
+    if (enemy.blkZone === hAtk) {
+      showShieldAt(monShield, hAtk); shieldHit(monShield);
+      popDmg(monEl, 'БЛОК!', '#7ab8ff', true);
+      log(`Чики-Пики бьёт в ${ZONES[hAtk]}, но Олег Монгол закрыл ${ZONES[enemy.blkZone]} — урона нет!`, 'mon');
+    } else {
+      const crit = Math.random() < 0.15;
+      let heroDmg = rand(...hero.atk);
+      if (crit) heroDmg = Math.round(heroDmg * 2);
+      if (buffed) heroDmg = Math.round(heroDmg * 1.5);
+      popDmg(monEl, '-' + heroDmg, crit ? '#ffb347' : '#fff', crit);
+      log((crit ? '⚡ КРИТ! ' : '') + (buffed ? '🥃 Хмельной удар в ' : 'Удар Чики-Пики в ') + ZONES[hAtk] + ' прошёл — ' + heroDmg + ' урона', crit ? 'crit' : 'hero');
+      monster.hp -= heroDmg;
+      hitAnim(monEl);
+    }
+    heroEl.classList.remove('lunge');
+    updateBars();
+    afterHeroStep();
+  }, 300);
+
+  function afterHeroStep() {
+    if (endCheck()) return;
+
+    /* --- Шаг 2: удар Олега против блока Чики-Пики --- */
+    setTimeout(() => {
+      if (gameOver) return;
+      monEl.classList.add('lunge-left');
+      setTimeout(() => {
+        if (gameOver) return;
+        crescentAt(heroEl, enemy.atkZone, true);
+        if (realBlk === enemy.atkZone) {
+          showShieldAt(heroShield, realBlk); shieldHit(heroShield);
+          popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
+          log(`Олег Монгол бьёт в ${ZONES[enemy.atkZone]}, но Чики-Пики закрыла ${ZONES[realBlk]} — урона нет!`, 'hero');
+        } else {
+          const monDmg = rand(...monster.atk);
+          popDmg(heroEl, '-' + monDmg, '#ff8a80');
+          log(`👹 Олег Монгол бьёт в ${ZONES[enemy.atkZone]} — ${monDmg} урона`, 'mon');
+          hero.hp -= monDmg;
+          hitAnim(heroEl);
+        }
+        monEl.classList.remove('lunge-left');
+        updateBars();
+        finishTurn();
+      }, 300);
+    }, 500);
+  }
+
+  function finishTurn() {
+    setTimeout(() => {
+      hideShields();
+      if (!endCheck()) {
+        busy = false;
+        clearSelection();
+        setButtons(true);
+      }
+    }, 400);
+  }
+}
+
+/* Решение Олега Монгола: зона удара и зона блока.
+   В 40% случаев закрывает блоком ту зону, куда ты бил в прошлый раз. */
+function enemyChoose() {
+  const atkZone = rand(0, 2);
+  let blkZone;
+  if (lastHeroAtk !== null && Math.random() < 0.4) blkZone = lastHeroAtk;
+  else blkZone = rand(0, 2);
+  return { atkZone, blkZone };
+}
+
+/* ===== Проверка конца боя ===== */
 function endCheck() {
   if (gameOver) return true;
   if (monster.hp <= 0) {
     monster.alive = false;
     gameOver = true;
     monEl.classList.add('die');
-    showShield(monShield, false);
+    hideShields();
     log('⚔️ Олег Монгол повержен! Победа!', 'crit');
     document.getElementById('overlayText').textContent = '🏆 Победа!';
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
@@ -435,7 +623,7 @@ function endCheck() {
   if (hero.hp <= 0) {
     gameOver = true;
     heroEl.classList.add('die');
-    showShield(heroShield, false);
+    hideShields();
     log('💀 Чики-Пики пал...', 'mon');
     document.getElementById('overlayText').textContent = '☠️ Поражение';
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
@@ -444,123 +632,50 @@ function endCheck() {
   return false;
 }
 
-/* ===== Ходы ПООЧЕРЁДНО (без таймера) =====
-   Сначала действие Чики-Пики (удар / блок / зелье),
-   затем, если Олег Монгол жив, — его ответ. */
-
-function zoneAttack(zone) {
-  if (busy || gameOver) return;
-  busy = true; setButtons(false);
-  zoneBtns[zone].classList.add('sel');
-  resolveTurn({ type: 'attack', zone });
-}
-
-function doBlock() {
-  if (busy || gameOver) return;
-  busy = true; setButtons(false);
-  document.getElementById('btnBlock').classList.add('sel');
-  resolveTurn({ type: 'block' });
-}
-
-/* Решение врага: чаще бьёт, при малом HP может блокировать */
-function enemyChoose() {
-  if (Math.random() < monster.blockChance && monster.hp < monster.maxHp * 0.5) return { type: 'block' };
-  return { type: 'attack', zone: rand(0, 2) };
-}
-
-/* Поочерёдный розыгрыш: Чики-Пики -> пауза -> Олег Монгол */
-function resolveTurn(heroAction) {
-  if (gameOver) return;
-  const enemyAction = enemyChoose();
-
-  /* --- Шаг 1: действие Чики-Пики --- */
-  if (heroAction && heroAction.type === 'attack') {
-    heroEl.classList.add('lunge');
-    setTimeout(() => {
-      const crit = Math.random() < 0.15;
-      let heroDmg = rand(...hero.atk);
-      if (crit) heroDmg = Math.round(heroDmg * 2);
-      crescentAt(monEl);
-      if (enemyAction.type === 'block') {
-        heroDmg = Math.max(1, Math.round(heroDmg * 0.2));
-        showShield(monShield, true); shieldHit(monShield);
-        popDmg(monEl, 'БЛОК!', '#7ab8ff', true);
-        log(`Чики-Пики бьёт в ${ZONES[heroAction.zone]}, но Олег Монгол в блоке — урон ${heroDmg}`, 'mon');
-      } else {
-        popDmg(monEl, '-' + heroDmg, crit ? '#ffb347' : '#fff', crit);
-        log((crit ? '⚡ КРИТ! ' : '') + `Удар Чики-Пики в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
-      }
-      hitAnim(monEl);
-      monster.hp -= heroDmg;
-      heroEl.classList.remove('lunge');
-      updateBars();
-      afterHeroStep();
-    }, 300);
-  } else if (heroAction && heroAction.type === 'block') {
-    showShield(heroShield, true);
-    log('🛡️ Чики-Пики встала в блок (-80% урона)', 'info');
-    afterHeroStep();
-  }
-
-  function afterHeroStep() {
-    /* Бой окончен — ответа врага нет */
-    if (endCheck()) return;
-
-    /* --- Шаг 2: ответ Олега Монгола --- */
-    setTimeout(() => {
-      if (gameOver) return;
-      if (enemyAction.type === 'attack') {
-        monEl.classList.add('lunge-left');
-        setTimeout(() => {
-          if (gameOver) return;
-          let monDmg = rand(...monster.atk);
-          crescentAt(heroEl, true);
-          if (heroAction && heroAction.type === 'block') {
-            monDmg = Math.max(1, Math.round(monDmg * 0.2));
-            shieldHit(heroShield);
-            popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
-            log(`Олег Монгол бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
-          } else {
-            popDmg(heroEl, '-' + monDmg, '#ff8a80');
-            log(`👹 Олег Монгол бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
-          }
-          hitAnim(heroEl);
-          hero.hp -= monDmg;
-          monEl.classList.remove('lunge-left');
-          updateBars();
-          finishTurn();
-        }, 300);
-      } else {
-        showShield(monShield, true);
-        log('👹 Олег Монгол поднял блок', 'info');
-        finishTurn();
-      }
-    }, 500);
-  }
-
-  function finishTurn() {
-    setTimeout(() => {
-      showShield(heroShield, false);
-      showShield(monShield, false);
-      if (!endCheck()) {
-        busy = false; setButtons(true);
-        document.getElementById('btnPotion').disabled = potions <= 0;
-      }
-    }, 400);
-  }
-}
-
-function heal() {
+/* ===== Водочка: лечит + бафф на следующий удар, но блок может дрогнуть ===== */
+function drinkVodka() {
   if (busy || potions <= 0 || gameOver) return;
   busy = true; setButtons(false);
   potions--;
   document.getElementById('potCount').textContent = potions;
   const amount = rand(40, 70);
   hero.hp = Math.min(hero.maxHp, hero.hp + amount);
+  vodkaBuff = true;
+  heroEl.classList.add('drunk');
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Зелье восстанавливает ${amount} HP — но Олег Монгол сейчас ответит!`, 'hero');
+  log(`🥃 Водочка бодрит: +${amount} HP! Следующий удар — в полтора раза сильнее, но блок может дрогнуть (35%). Олег сейчас ответит!`, 'vodka');
   updateBars();
-  resolveTurn({ type: 'potion' });
+
+  const enemy = enemyChoose();
+  setTimeout(() => {
+    if (gameOver) return;
+    monEl.classList.add('lunge-left');
+    setTimeout(() => {
+      if (gameOver) return;
+      crescentAt(heroEl, enemy.atkZone, true);
+      if (blockZone === enemy.atkZone) {
+        showShieldAt(heroShield, blockZone); shieldHit(heroShield);
+        popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
+        log(`Олег Монгол бьёт в ${ZONES[enemy.atkZone]}, блок держит — урона нет!`, 'hero');
+      } else {
+        const monDmg = rand(...monster.atk);
+        popDmg(heroEl, '-' + monDmg, '#ff8a80');
+        log(`👹 Олег Монгол бьёт в ${ZONES[enemy.atkZone]} — ${monDmg} урона`, 'mon');
+        hero.hp -= monDmg;
+        hitAnim(heroEl);
+      }
+      monEl.classList.remove('lunge-left');
+      updateBars();
+      setTimeout(() => {
+        hideShields();
+        if (!endCheck()) {
+          busy = false;
+          clearSelection();
+          setButtons(true);
+        }
+      }, 400);
+    }, 300);
+  }, 500);
 }
 
 function restart() {
@@ -568,6 +683,10 @@ function restart() {
   monster.hp = monster.maxHp;
   monster.alive = true;
   gameOver = false;
+  busy = false;
+  lastHeroAtk = null;
+  vodkaBuff = false;
+  heroEl.classList.remove('drunk');
   potions = 3;
   document.getElementById('potCount').textContent = 3;
   heroEl.classList.remove('die');
@@ -577,11 +696,12 @@ function restart() {
   document.getElementById('overlay').style.display = 'none';
   updateBars();
   setButtons(true);
-  log('Бой начался! Чики-Пики против Олега Монгола — выбери удар в зону или блок.', 'info');
+  clearSelection();
+  log('Бой начался! Выбери зону удара, зону блока — и жми «В БОЙ!». Блок защищает только выбранную зону.', 'info');
 }
 
 updateBars();
-log('Бой начался! Чики-Пики против Олега Монгола — выбери удар в зону или блок.', 'info');
+log('Бой начался! Выбери зону удара, зону блока — и жми «В БОЙ!». Блок защищает только выбранную зону.', 'info');
 </script>
 </body>
 </html>
