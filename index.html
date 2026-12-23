@@ -95,20 +95,19 @@
     100% { transform: translateY(420px) rotate(360deg) translateX(-15px); opacity: 0; }
   }
 
-  /* ===== Бойцы =====
-     Рамка героя крупнее, чтобы человек с фото был вровень с хиличурлом. */
+  /* ===== Бойцы ===== */
   .fighter { position: absolute; bottom: 26px; width: 170px; height: 210px; z-index: 2; }
-  #hero    { left: 4%; width: 250px; height: 300px; }  /* герой крупнее */
+  #hero    { left: 4%; width: 250px; height: 300px; }
   #monster { right: 4%; }
 
-  /* Подгонка фото героя. Три числа крутятся на глаз:
-     1-е — сдвиг ВЛЕВО (больше число — левее фигура);
-     2-е — посадка на ЗЕМЛЮ (больше — ниже опускается);
-     3-е — РАЗМЕР (больше — крупнее). */
+  /* Подгонка фото героя. Числа крутятся на глаз:
+     1-е — сдвиг ВЛЕВО; 2-е — посадка на ЗЕМЛЮ;
+     3-е — НАКЛОН (минус = наклон влево, плюс = вправо);
+     4-е — РАЗМЕР. */
   .hero-pos {
     width: 100%; height: 100%;
-    transform: translateX(-70px) translateY(10px) scale(1.2);
-    transform-origin: bottom left;
+    transform: translateX(-30px) translateY(6px) rotate(-5deg) scale(1.05);
+    transform-origin: bottom center;
   }
 
   .sprite {
@@ -149,7 +148,7 @@
   .die { animation: die .9s forwards !important; }
   @keyframes die { to { transform: translateY(70px) rotate(80deg); opacity: 0; } }
 
-  /* Блок-щит: у героя сдвинут правее — под выросшую фигуру */
+  /* Блок-щит */
   .shield {
     position: absolute; width: 120px; height: 140px; z-index: 3;
     bottom: 34px; display: none;
@@ -174,7 +173,7 @@
   }
   @keyframes floatUp { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
 
-  /* След удара: зелёный след героя и пыльный замах хиличурла */
+  /* След удара */
   .crescent {
     position: absolute; width: 110px; height: 110px; z-index: 5; pointer-events: none;
     border-radius: 50%;
@@ -261,7 +260,6 @@
 
   <div id="arena">
     <div class="fighter" id="hero">
-      <!-- Новый слой: подгоняет фото по положению и размеру -->
       <div class="hero-pos">
         <img class="sprite" id="heroImg" alt="Герой">
       </div>
@@ -269,7 +267,6 @@
     </div>
     <div class="shield" id="heroShield">🛡️</div>
     <div class="fighter" id="monster">
-      <!-- Хиличурл нарисован прямо в коде — грузится всегда -->
       <svg class="sprite" id="monSvg" viewBox="0 0 120 140">
         <ellipse cx="60" cy="134" rx="38" ry="7" fill="rgba(0,0,0,.45)"/>
         <path d="M42 128 L40 106 L52 106 L52 128 Z" fill="#4a3320"/>
@@ -325,8 +322,7 @@
    FLIP: если на фото человек смотрит влево — поставь hero: true. */
 const FLIP = { hero: false, monster: false };
 
-/* Твоя фотография лежит рядом с game.html.
-   Если файла ещё нет — покажется эмодзи-заглушка. */
+/* Твоя фотография лежит рядом с game.html. */
 const SPRITES = {
   hero: ['hero.png']
 };
@@ -334,7 +330,7 @@ const SPRITES = {
 /* ================= СОСТОЯНИЕ БОЯ ================= */
 const ZONES = ['ВЕРХ', 'ЦЕНТР', 'НИЗ'];
 const hero = { hp: 300, maxHp: 300, atk: [22, 38] };
-const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.35 };
+const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.3 };
 let potions = 3, busy = false, timerId = null, timeLeft = 10;
 
 const heroEl = document.getElementById('hero');
@@ -429,7 +425,7 @@ function setButtons(state) {
 }
 function showShield(el, on) { el.style.display = on ? 'flex' : 'none'; }
 
-/* Таймер на ход: 10 секунд, иначе ход сгорает */
+/* Таймер на ход */
 function startTimer() {
   clearInterval(timerId);
   timeLeft = 10;
@@ -467,10 +463,9 @@ function endCheck() {
   return false;
 }
 
-/* ===== Ходы =====
-   Каждый боец выбирает: удар (в зону) ИЛИ блок.
-   Блок режет входящий урон на 80% (минимум 1), независимо от зоны.
-   Выбор разыгрывается одновременно. */
+/* ===== Ходы ПООЧЕРЁДНО =====
+   Сначала действие героя (удар / блок / зелье),
+   затем, если враг жив, — ответ хиличурла. */
 
 function zoneAttack(zone) {
   if (busy) return;
@@ -486,24 +481,20 @@ function doBlock() {
   resolveTurn({ type: 'block' });
 }
 
-/* Решение врага: бьёт в случайную зону или ставит блок.
-   Если у хиличурла мало HP — чаще блокирует. */
+/* Решение врага: чаще бьёт, при малом HP может блокировать ответ героя */
 function enemyChoose() {
-  if (monster.hp < monster.maxHp * 0.25 && Math.random() < 0.6) return { type: 'block' };
-  if (Math.random() < monster.blockChance) return { type: 'block' };
+  if (Math.random() < monster.blockChance && monster.hp < monster.maxHp * 0.5) return { type: 'block' };
   return { type: 'attack', zone: rand(0, 2) };
 }
 
-/* Одновременный розыгрыш хода */
+/* Поочерёдный розыгрыш: герой -> пауза -> хиличурл */
 function resolveTurn(heroAction) {
   const enemyAction = enemyChoose();
 
-  if (heroAction && heroAction.type === 'attack') heroEl.classList.add('lunge');
-  if (enemyAction.type === 'attack') monEl.classList.add('lunge-left');
-
-  setTimeout(() => {
-    /* --- Действие героя --- */
-    if (heroAction && heroAction.type === 'attack') {
+  /* --- Шаг 1: действие героя --- */
+  if (heroAction && heroAction.type === 'attack') {
+    heroEl.classList.add('lunge');
+    setTimeout(() => {
       const crit = Math.random() < 0.15;
       let heroDmg = rand(...hero.atk);
       if (crit) heroDmg = Math.round(heroDmg * 2);
@@ -520,36 +511,53 @@ function resolveTurn(heroAction) {
       hitAnim(monEl);
       monster.hp -= heroDmg;
       heroEl.classList.remove('lunge');
-    } else if (heroAction && heroAction.type === 'block') {
-      showShield(heroShield, true);
-      log('🛡️ Герой встал в блок (-80% урона)', 'info');
-    } else {
-      log('Герой медлит и теряет ход...', 'info');
-    }
+      updateBars();
+      afterHeroStep();
+    }, 300);
+  } else if (heroAction && heroAction.type === 'block') {
+    showShield(heroShield, true);
+    log('🛡️ Герой встал в блок (-80% урона)', 'info');
+    afterHeroStep();
+  } else {
+    log('Герой медлит и теряет ход...', 'info');
+    afterHeroStep();
+  }
 
-    /* --- Действие хиличурла --- */
-    if (enemyAction.type === 'attack' && monster.hp > 0) {
-      let monDmg = rand(...monster.atk);
-      crescentAt(heroEl, true);
-      if (heroAction && heroAction.type === 'block') {
-        monDmg = Math.max(1, Math.round(monDmg * 0.2));
-        showShield(heroShield, true); shieldHit(heroShield);
-        popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
-        log(`Хиличурл бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
+  function afterHeroStep() {
+    /* Победа уже наступила — ответа врага нет */
+    if (endCheck()) return;
+
+    /* --- Шаг 2: ответ хиличурла --- */
+    setTimeout(() => {
+      if (enemyAction.type === 'attack') {
+        monEl.classList.add('lunge-left');
+        setTimeout(() => {
+          let monDmg = rand(...monster.atk);
+          crescentAt(heroEl, true);
+          if (heroAction && heroAction.type === 'block') {
+            monDmg = Math.max(1, Math.round(monDmg * 0.2));
+            shieldHit(heroShield);
+            popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
+            log(`Хиличурл бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
+          } else {
+            popDmg(heroEl, '-' + monDmg, '#ff8a80');
+            log(`👹 Хиличурл бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
+          }
+          hitAnim(heroEl);
+          hero.hp -= monDmg;
+          monEl.classList.remove('lunge-left');
+          updateBars();
+          finishTurn();
+        }, 300);
       } else {
-        popDmg(heroEl, '-' + monDmg, '#ff8a80');
-        log(`👹 Хиличурл бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
+        showShield(monShield, true);
+        log('👹 Хиличурл поднял блок и пропустил твой следующий удар вполсилы', 'info');
+        finishTurn();
       }
-      hitAnim(heroEl);
-      hero.hp -= monDmg;
-      monEl.classList.remove('lunge-left');
-    } else if (enemyAction.type === 'block') {
-      showShield(monShield, true);
-      if (!heroAction || heroAction.type !== 'attack') log('👹 Хиличурл тоже встал в блок — раунд впустую', 'info');
-    }
+    }, 500);
+  }
 
-    updateBars();
-
+  function finishTurn() {
     setTimeout(() => {
       showShield(heroShield, false);
       showShield(monShield, false);
@@ -558,8 +566,8 @@ function resolveTurn(heroAction) {
         document.getElementById('btnPotion').disabled = potions <= 0;
         startTimer();
       }
-    }, 500);
-  }, 300);
+    }, 400);
+  }
 }
 
 function heal() {
@@ -570,7 +578,7 @@ function heal() {
   const amount = rand(40, 70);
   hero.hp = Math.min(hero.maxHp, hero.hp + amount);
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Зелье восстанавливает ${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
+  log(`🧪 Зелье восстанавливает ${amount} HP — но хиличурл сейчас ответит!`, 'hero');
   updateBars();
   resolveTurn({ type: 'potion' });
 }
