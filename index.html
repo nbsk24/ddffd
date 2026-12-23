@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Легенда: Наследие Драконов — Я vs Хиличурл</title>
+<title>Легенда: Наследие Драконов — Чики-Пики vs Олег Монгол</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
@@ -106,7 +106,7 @@
      4-е — РАЗМЕР. */
   .hero-pos {
     width: 100%; height: 100%;
-    transform: translateX(-30px) translateY(6px) rotate(-5deg) scale(1.05);
+    transform: translateX(-50px) translateY(6px) rotate(-5deg) scale(1.05);
     transform-origin: bottom center;
   }
 
@@ -120,7 +120,7 @@
     0%, 100% { transform: translateY(0) scale(1); }
     50%      { transform: translateY(-5px) scale(1.012); }
   }
-  /* Моргание маски хиличурла */
+  /* Моргание маски Олега Монгола */
   #monEyes { animation: blink 4.5s infinite; }
   @keyframes blink {
     0%, 92%, 100% { opacity: 1; }
@@ -191,11 +191,6 @@
     to   { opacity: 0; transform: rotate(80deg) scale(1.5); }
   }
 
-  #timer {
-    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
-    font-size: 20px; font-weight: bold; color: #ffe9b0;
-    text-shadow: 0 0 8px #ffb347, 2px 2px 2px #000; z-index: 6;
-  }
   #potions {
     position: absolute; right: 8px; top: 8px; z-index: 6;
     font-size: 14px; color: #ffe9b0; text-shadow: 1px 1px 2px #000;
@@ -246,13 +241,13 @@
 
   <div id="topbar">
     <div class="fighter-head">
-      <span class="lvl">90</span><span class="pname">Герой</span>
+      <span class="lvl">90</span><span class="pname">Чики-Пики</span>
       <div class="statbar hp"><div class="fill" id="heroHpF" style="width:100%"></div><div class="txt" id="heroHpT">300/300</div></div>
       <div class="statbar mp"><div class="fill" style="width:100%"></div><div class="txt">50/50</div></div>
     </div>
     <div id="vs">VS</div>
     <div class="fighter-head right">
-      <span class="pname">Хиличурл</span><span class="lvl">40</span>
+      <span class="pname">Олег Монгол</span><span class="lvl">40</span>
       <div class="statbar hp"><div class="fill" id="monHpF" style="width:100%"></div><div class="txt" id="monHpT">320/320</div></div>
       <div class="statbar mp"><div class="fill" style="width:100%"></div><div class="txt">40/40</div></div>
     </div>
@@ -261,7 +256,7 @@
   <div id="arena">
     <div class="fighter" id="hero">
       <div class="hero-pos">
-        <img class="sprite" id="heroImg" alt="Герой">
+        <img class="sprite" id="heroImg" alt="Чики-Пики">
       </div>
       <div class="fallback-emoji" id="heroEmoji">⚔️</div>
     </div>
@@ -297,7 +292,6 @@
     </div>
     <div class="shield" id="monShield">🛡️</div>
 
-    <div id="timer">00:10</div>
     <div id="potions">🧪 x<span id="potCount">3</span></div>
 
     <div id="overlay">
@@ -322,7 +316,7 @@
    FLIP: если на фото человек смотрит влево — поставь hero: true. */
 const FLIP = { hero: false, monster: false };
 
-/* Твоя фотография лежит рядом с game.html. */
+/* Фотография лежит рядом с game.html. */
 const SPRITES = {
   hero: ['hero.png']
 };
@@ -330,8 +324,8 @@ const SPRITES = {
 /* ================= СОСТОЯНИЕ БОЯ ================= */
 const ZONES = ['ВЕРХ', 'ЦЕНТР', 'НИЗ'];
 const hero = { hp: 300, maxHp: 300, atk: [22, 38] };
-const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.3 };
-let potions = 3, busy = false, timerId = null, timeLeft = 10;
+const monster = { hp: 320, maxHp: 320, atk: [18, 32], blockChance: 0.3, alive: true };
+let potions = 3, busy = false, gameOver = false;
 
 const heroEl = document.getElementById('hero');
 const monEl = document.getElementById('monster');
@@ -352,7 +346,7 @@ for (let i = 0; i < 14; i++) {
   document.getElementById('arena').appendChild(l);
 }
 
-/* Загрузка спрайта героя с эмодзи-заглушкой */
+/* Загрузка спрайта с эмодзи-заглушкой */
 function setupSprite(imgId, emojiId, sources) {
   const img = document.getElementById(imgId);
   const emoji = document.getElementById(emojiId);
@@ -425,73 +419,61 @@ function setButtons(state) {
 }
 function showShield(el, on) { el.style.display = on ? 'flex' : 'none'; }
 
-/* Таймер на ход */
-function startTimer() {
-  clearInterval(timerId);
-  timeLeft = 10;
-  document.getElementById('timer').textContent = '00:10';
-  timerId = setInterval(() => {
-    timeLeft--;
-    document.getElementById('timer').textContent = '00:' + String(Math.max(0, timeLeft)).padStart(2, '0');
-    if (timeLeft <= 0) {
-      clearInterval(timerId);
-      if (!busy) { log('⏳ Время вышло — ход сгорает!', 'info'); busy = true; setButtons(false); resolveTurn(null); }
-    }
-  }, 1000);
-}
-
+/* Проверка конца боя: ставит gameOver и один раз показывает итог */
 function endCheck() {
-  if (monster.hp <= 0 && monster.alive) {
+  if (gameOver) return true;
+  if (monster.hp <= 0) {
     monster.alive = false;
+    gameOver = true;
     monEl.classList.add('die');
     showShield(monShield, false);
-    log('⚔️ Хиличурл повержен! Победа!', 'crit');
+    log('⚔️ Олег Монгол повержен! Победа!', 'crit');
     document.getElementById('overlayText').textContent = '🏆 Победа!';
-    clearInterval(timerId);
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
     return true;
   }
   if (hero.hp <= 0) {
+    gameOver = true;
     heroEl.classList.add('die');
     showShield(heroShield, false);
-    log('💀 Герой пал...', 'mon');
+    log('💀 Чики-Пики пал...', 'mon');
     document.getElementById('overlayText').textContent = '☠️ Поражение';
-    clearInterval(timerId);
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
     return true;
   }
   return false;
 }
 
-/* ===== Ходы ПООЧЕРЁДНО =====
-   Сначала действие героя (удар / блок / зелье),
-   затем, если враг жив, — ответ хиличурла. */
+/* ===== Ходы ПООЧЕРЁДНО (без таймера) =====
+   Сначала действие Чики-Пики (удар / блок / зелье),
+   затем, если Олег Монгол жив, — его ответ. */
 
 function zoneAttack(zone) {
-  if (busy) return;
-  busy = true; clearInterval(timerId); setButtons(false);
+  if (busy || gameOver) return;
+  busy = true; setButtons(false);
   zoneBtns[zone].classList.add('sel');
   resolveTurn({ type: 'attack', zone });
 }
 
 function doBlock() {
-  if (busy) return;
-  busy = true; clearInterval(timerId); setButtons(false);
+  if (busy || gameOver) return;
+  busy = true; setButtons(false);
   document.getElementById('btnBlock').classList.add('sel');
   resolveTurn({ type: 'block' });
 }
 
-/* Решение врага: чаще бьёт, при малом HP может блокировать ответ героя */
+/* Решение врага: чаще бьёт, при малом HP может блокировать */
 function enemyChoose() {
   if (Math.random() < monster.blockChance && monster.hp < monster.maxHp * 0.5) return { type: 'block' };
   return { type: 'attack', zone: rand(0, 2) };
 }
 
-/* Поочерёдный розыгрыш: герой -> пауза -> хиличурл */
+/* Поочерёдный розыгрыш: Чики-Пики -> пауза -> Олег Монгол */
 function resolveTurn(heroAction) {
+  if (gameOver) return;
   const enemyAction = enemyChoose();
 
-  /* --- Шаг 1: действие героя --- */
+  /* --- Шаг 1: действие Чики-Пики --- */
   if (heroAction && heroAction.type === 'attack') {
     heroEl.classList.add('lunge');
     setTimeout(() => {
@@ -503,10 +485,10 @@ function resolveTurn(heroAction) {
         heroDmg = Math.max(1, Math.round(heroDmg * 0.2));
         showShield(monShield, true); shieldHit(monShield);
         popDmg(monEl, 'БЛОК!', '#7ab8ff', true);
-        log(`Ты бьёшь в ${ZONES[heroAction.zone]}, но хиличурл в блоке — урон ${heroDmg}`, 'mon');
+        log(`Чики-Пики бьёт в ${ZONES[heroAction.zone]}, но Олег Монгол в блоке — урон ${heroDmg}`, 'mon');
       } else {
         popDmg(monEl, '-' + heroDmg, crit ? '#ffb347' : '#fff', crit);
-        log((crit ? '⚡ КРИТ! ' : '') + `Твой удар в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
+        log((crit ? '⚡ КРИТ! ' : '') + `Удар Чики-Пики в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
       }
       hitAnim(monEl);
       monster.hp -= heroDmg;
@@ -516,32 +498,31 @@ function resolveTurn(heroAction) {
     }, 300);
   } else if (heroAction && heroAction.type === 'block') {
     showShield(heroShield, true);
-    log('🛡️ Герой встал в блок (-80% урона)', 'info');
-    afterHeroStep();
-  } else {
-    log('Герой медлит и теряет ход...', 'info');
+    log('🛡️ Чики-Пики встала в блок (-80% урона)', 'info');
     afterHeroStep();
   }
 
   function afterHeroStep() {
-    /* Победа уже наступила — ответа врага нет */
+    /* Бой окончен — ответа врага нет */
     if (endCheck()) return;
 
-    /* --- Шаг 2: ответ хиличурла --- */
+    /* --- Шаг 2: ответ Олега Монгола --- */
     setTimeout(() => {
+      if (gameOver) return;
       if (enemyAction.type === 'attack') {
         monEl.classList.add('lunge-left');
         setTimeout(() => {
+          if (gameOver) return;
           let monDmg = rand(...monster.atk);
           crescentAt(heroEl, true);
           if (heroAction && heroAction.type === 'block') {
             monDmg = Math.max(1, Math.round(monDmg * 0.2));
             shieldHit(heroShield);
             popDmg(heroEl, 'БЛОК!', '#7ab8ff', true);
-            log(`Хиличурл бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
+            log(`Олег Монгол бьёт в ${ZONES[enemyAction.zone]}, блок держит — урон ${monDmg}`, 'hero');
           } else {
             popDmg(heroEl, '-' + monDmg, '#ff8a80');
-            log(`👹 Хиличурл бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
+            log(`👹 Олег Монгол бьёт в ${ZONES[enemyAction.zone]} — ${monDmg} урона`, 'mon');
           }
           hitAnim(heroEl);
           hero.hp -= monDmg;
@@ -551,7 +532,7 @@ function resolveTurn(heroAction) {
         }, 300);
       } else {
         showShield(monShield, true);
-        log('👹 Хиличурл поднял блок и пропустил твой следующий удар вполсилы', 'info');
+        log('👹 Олег Монгол поднял блок', 'info');
         finishTurn();
       }
     }, 500);
@@ -564,21 +545,20 @@ function resolveTurn(heroAction) {
       if (!endCheck()) {
         busy = false; setButtons(true);
         document.getElementById('btnPotion').disabled = potions <= 0;
-        startTimer();
       }
     }, 400);
   }
 }
 
 function heal() {
-  if (busy || potions <= 0) return;
-  busy = true; clearInterval(timerId); setButtons(false);
+  if (busy || potions <= 0 || gameOver) return;
+  busy = true; setButtons(false);
   potions--;
   document.getElementById('potCount').textContent = potions;
   const amount = rand(40, 70);
   hero.hp = Math.min(hero.maxHp, hero.hp + amount);
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Зелье восстанавливает ${amount} HP — но хиличурл сейчас ответит!`, 'hero');
+  log(`🧪 Зелье восстанавливает ${amount} HP — но Олег Монгол сейчас ответит!`, 'hero');
   updateBars();
   resolveTurn({ type: 'potion' });
 }
@@ -587,6 +567,7 @@ function restart() {
   hero.hp = hero.maxHp;
   monster.hp = monster.maxHp;
   monster.alive = true;
+  gameOver = false;
   potions = 3;
   document.getElementById('potCount').textContent = 3;
   heroEl.classList.remove('die');
@@ -596,13 +577,11 @@ function restart() {
   document.getElementById('overlay').style.display = 'none';
   updateBars();
   setButtons(true);
-  log('Бой начался! Выбери удар в зону или блок.', 'info');
-  startTimer();
+  log('Бой начался! Чики-Пики против Олега Монгола — выбери удар в зону или блок.', 'info');
 }
 
 updateBars();
-log('Бой начался! Выбери удар в зону или блок.', 'info');
-startTimer();
+log('Бой начался! Чики-Пики против Олега Монгола — выбери удар в зону или блок.', 'info');
 </script>
 </body>
 </html>
