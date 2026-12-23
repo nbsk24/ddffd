@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Легенда: Наследие Драконов — Кадзуха vs Хиличурл</title>
+<title>Легенда: Наследие Драконов — Я vs Хиличурл</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
@@ -86,7 +86,7 @@
     opacity: .6;
   }
   .leaf {
-    position: absolute; font-size: 14px; opacity: .85; pointer-events: none;
+    position: absolute; opacity: .85; pointer-events: none;
     animation: leafFall linear infinite;
   }
   @keyframes leafFall {
@@ -102,10 +102,16 @@
     filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
     animation: breathe 3.2s ease-in-out infinite;
   }
-  #monsterImg.sprite { animation-duration: 2.3s; }
+  #monSvg { animation-duration: 2.3s; }
   @keyframes breathe {
     0%, 100% { transform: translateY(0) scale(1); }
     50%      { transform: translateY(-5px) scale(1.012); }
+  }
+  /* Моргание маски хиличурла */
+  #monEyes { animation: blink 4.5s infinite; }
+  @keyframes blink {
+    0%, 92%, 100% { opacity: 1; }
+    94%, 97%      { opacity: .15; }
   }
   .fallback-emoji {
     width: 100%; height: 100%; display: none;
@@ -154,7 +160,7 @@
   }
   @keyframes floatUp { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
 
-  /* След удара: анемо-полумесяц Кадзухи и пыльный замах хиличурла */
+  /* След удара: зелёный след героя и пыльный замах хиличурла */
   .crescent {
     position: absolute; width: 110px; height: 110px; z-index: 5; pointer-events: none;
     border-radius: 50%;
@@ -227,7 +233,7 @@
 
   <div id="topbar">
     <div class="fighter-head">
-      <span class="lvl">90</span><span class="pname">Кадзуха</span>
+      <span class="lvl">90</span><span class="pname">Герой</span>
       <div class="statbar hp"><div class="fill" id="heroHpF" style="width:100%"></div><div class="txt" id="heroHpT">300/300</div></div>
       <div class="statbar mp"><div class="fill" style="width:100%"></div><div class="txt">50/50</div></div>
     </div>
@@ -241,15 +247,39 @@
 
   <div id="arena">
     <div class="fighter" id="hero">
-      <!-- Добавлен referrerpolicy для обхода горячей блокировки -->
-      <img class="sprite" id="heroImg" alt="Кадзуха" referrerpolicy="no-referrer">
+      <img class="sprite" id="heroImg" alt="Герой">
       <div class="fallback-emoji" id="heroEmoji">⚔️</div>
     </div>
     <div class="shield" id="heroShield">🛡️</div>
     <div class="fighter" id="monster">
-      <!-- Добавлен referrerpolicy для обхода горячей блокировки -->
-      <img class="sprite" id="monsterImg" alt="Хиличурл" referrerpolicy="no-referrer">
-      <div class="fallback-emoji" id="monsterEmoji">👹</div>
+      <!-- Хиличурл нарисован прямо в коде — грузится всегда -->
+      <svg class="sprite" id="monSvg" viewBox="0 0 120 140">
+        <ellipse cx="60" cy="134" rx="38" ry="7" fill="rgba(0,0,0,.45)"/>
+        <path d="M42 128 L40 106 L52 106 L52 128 Z" fill="#4a3320"/>
+        <path d="M68 128 L68 106 L80 106 L78 128 Z" fill="#4a3320"/>
+        <path d="M28 70 Q24 34 60 30 Q96 34 92 70 Q94 108 60 112 Q26 108 28 70 Z" fill="#6b4a2e"/>
+        <path d="M30 44 Q26 38 30 34 M38 38 Q36 32 40 30 M82 38 Q84 32 80 30 M90 44 Q94 38 90 34"
+              stroke="#5a3c22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="86" rx="24" ry="20" fill="#8a6a44"/>
+        <path d="M30 62 Q18 70 20 86 Q28 90 34 82 Z" fill="#6b4a2e"/>
+        <path d="M90 62 Q102 70 100 86 Q92 90 86 82 Z" fill="#6b4a2e"/>
+        <path d="M28 46 Q16 34 24 26 Q34 32 36 42 Z" fill="#5a3c22"/>
+        <path d="M92 46 Q104 34 96 26 Q86 32 84 42 Z" fill="#5a3c22"/>
+        <ellipse cx="60" cy="52" rx="26" ry="30" fill="#c8a060"/>
+        <ellipse cx="60" cy="52" rx="26" ry="30" fill="none" stroke="#8a6432" stroke-width="2"/>
+        <g id="monEyes">
+          <circle cx="50" cy="46" r="6" fill="#20140a"/>
+          <circle cx="70" cy="46" r="6" fill="#20140a"/>
+          <circle cx="51.5" cy="44" r="1.8" fill="#fff" opacity=".8"/>
+          <circle cx="71.5" cy="44" r="1.8" fill="#fff" opacity=".8"/>
+        </g>
+        <path d="M38 34 L44 30 L50 34 L56 30 L62 34" stroke="#a02818" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M64 68 L70 64 L76 68" stroke="#a02818" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M56 56 L64 56 L60 62 Z" fill="#20140a"/>
+        <path d="M48 70 L60 76 L72 70 L70 74 L60 79 L50 74 Z" fill="#e8e0c8"/>
+        <path d="M96 40 Q104 30 108 22" stroke="#7a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="109" cy="20" r="8" fill="#8a6a3e"/>
+      </svg>
     </div>
     <div class="shield" id="monShield">🛡️</div>
 
@@ -274,22 +304,14 @@
 </div>
 
 <script>
-/* ================= НАСТРОЙКА ПЕРСОНАЖЕЙ =================
-   FLIP: если боец стоит спиной — поменяй true/false,
-   картинка отразится зеркально. */
+/* ================= НАСТРОЙКА ПЕРСОНАЖА =================
+   FLIP: если на фото человек смотрит влево — поставь hero: true. */
 const FLIP = { hero: false, monster: false };
 
+/* Твоя фотография лежит рядом с game.html.
+   Если файла ещё нет — покажется эмодзи-заглушка. */
 const SPRITES = {
-  hero: [
-    // Прямые ссылки на статический сервер вики (без редиректов)
-    'https://static.wikia.nocookie.net/gensin-impact/images/5/57/Character_Kaedehara_Kazuha_Full_Wish.png/revision/latest',
-    'https://static.wikia.nocookie.net/gensin-impact/images/8/81/Kaedehara_Kazuha_Card.png/revision/latest'
-  ],
-  monster: [
-    // Прямые ссылки на статический сервер вики (без редиректов)
-    'https://static.wikia.nocookie.net/gensin-impact/images/0/0a/Enemy_Hilichurl.png/revision/latest',
-    'https://static.wikia.nocookie.net/gensin-impact/images/f/fd/Hilichurl.png/revision/latest'
-  ]
+  hero: ['hero.png']
 };
 
 /* ================= СОСТОЯНИЕ БОЯ ================= */
@@ -305,7 +327,7 @@ const heroShield = document.getElementById('heroShield');
 const monShield = document.getElementById('monShield');
 const zoneBtns = ['btnTop', 'btnMid', 'btnBot'].map(id => document.getElementById(id));
 
-/* Падающие кленовые листья — фирменный антураж Кадзухи */
+/* Падающие кленовые листья */
 for (let i = 0; i < 14; i++) {
   const l = document.createElement('div');
   l.className = 'leaf';
@@ -317,7 +339,7 @@ for (let i = 0; i < 14; i++) {
   document.getElementById('arena').appendChild(l);
 }
 
-/* Загрузка спрайтов с резервными источниками и эмодзи-заглушкой */
+/* Загрузка спрайта героя с эмодзи-заглушкой */
 function setupSprite(imgId, emojiId, sources) {
   const img = document.getElementById(imgId);
   const emoji = document.getElementById(emojiId);
@@ -325,14 +347,16 @@ function setupSprite(imgId, emojiId, sources) {
   img.onerror = () => {
     i++;
     if (i < sources.length) img.src = sources[i];
-    else { img.style.display = 'none'; emoji.style.display = 'flex'; }
+    else {
+      img.style.display = 'none';
+      img.removeAttribute('src');
+      emoji.style.display = 'flex';
+    }
   };
-  img.src = sources;
+  img.src = sources[0];
 }
 setupSprite('heroImg', 'heroEmoji', SPRITES.hero);
-setupSprite('monsterImg', 'monsterEmoji', SPRITES.monster);
 if (FLIP.hero) document.getElementById('heroImg').style.transform = 'scaleX(-1)';
-if (FLIP.monster) document.getElementById('monsterImg').style.transform = 'scaleX(-1)';
 
 /* ================= УТИЛИТЫ ================= */
 function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
@@ -371,7 +395,6 @@ function shieldHit(el) {
   el.classList.add('pulse');
   setTimeout(() => el.classList.remove('pulse'), 320);
 }
-/* След удара: зелёный анемо-полумесяц или пыльный замах */
 function crescentAt(target, dust = false) {
   const rect = target.getBoundingClientRect();
   const arena = document.getElementById('arena').getBoundingClientRect();
@@ -418,7 +441,7 @@ function endCheck() {
   if (hero.hp <= 0) {
     heroEl.classList.add('die');
     showShield(heroShield, false);
-    log('💀 Кадзуха пал...', 'mon');
+    log('💀 Герой пал...', 'mon');
     document.getElementById('overlayText').textContent = '☠️ Поражение';
     clearInterval(timerId);
     setTimeout(() => document.getElementById('overlay').style.display = 'flex', 900);
@@ -462,7 +485,7 @@ function resolveTurn(heroAction) {
   if (enemyAction.type === 'attack') monEl.classList.add('lunge-left');
 
   setTimeout(() => {
-    /* --- Действие Кадзухи --- */
+    /* --- Действие героя --- */
     if (heroAction && heroAction.type === 'attack') {
       const crit = Math.random() < 0.15;
       let heroDmg = rand(...hero.atk);
@@ -472,19 +495,19 @@ function resolveTurn(heroAction) {
         heroDmg = Math.max(1, Math.round(heroDmg * 0.2));
         showShield(monShield, true); shieldHit(monShield);
         popDmg(monEl, 'БЛОК!', '#7ab8ff', true);
-        log(`Кадзуха бьёт в ${ZONES[heroAction.zone]}, но хиличурл в блоке — урон ${heroDmg}`, 'mon');
+        log(`Ты бьёшь в ${ZONES[heroAction.zone]}, но хиличурл в блоке — урон ${heroDmg}`, 'mon');
       } else {
         popDmg(monEl, '-' + heroDmg, crit ? '#ffb347' : '#fff', crit);
-        log((crit ? '⚡ КРИТ! ' : '') + `Удар Кадзухи в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
+        log((crit ? '⚡ КРИТ! ' : '') + `Твой удар в ${ZONES[heroAction.zone]} — ${heroDmg} урона`, crit ? 'crit' : 'hero');
       }
       hitAnim(monEl);
       monster.hp -= heroDmg;
       heroEl.classList.remove('lunge');
     } else if (heroAction && heroAction.type === 'block') {
       showShield(heroShield, true);
-      log('🛡️ Кадзуха встал в блок (-80% урона)', 'info');
+      log('🛡️ Герой встал в блок (-80% урона)', 'info');
     } else {
-      log('Кадзуха медлит и теряет ход...', 'info');
+      log('Герой медлит и теряет ход...', 'info');
     }
 
     /* --- Действие хиличурла --- */
@@ -530,7 +553,7 @@ function heal() {
   const amount = rand(40, 70);
   hero.hp = Math.min(hero.maxHp, hero.hp + amount);
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Зелье восстанавливает \${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
+  log(`🧪 Зелье восстанавливает ${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
   updateBars();
   resolveTurn({ type: 'potion' });
 }
@@ -543,19 +566,17 @@ function restart() {
   document.getElementById('potCount').textContent = 3;
   heroEl.classList.remove('die');
   monEl.classList.remove('die');
-  ['heroImg', 'monsterImg'].forEach(id => {
-    document.getElementById(id).style.display = '';
-  });
+  document.getElementById('heroImg').style.display = '';
   logEl.innerHTML = '';
   document.getElementById('overlay').style.display = 'none';
   updateBars();
   setButtons(true);
-  log('Бой начался! Кадзуха против хиличурла — выбери удар в зону или блок.', 'info');
+  log('Бой начался! Выбери удар в зону или блок.', 'info');
   startTimer();
 }
 
 updateBars();
-log('Бой начался! Кадзуха против хиличурла — выбери удар в зону или блок.', 'info');
+log('Бой начался! Выбери удар в зону или блок.', 'info');
 startTimer();
 </script>
 </body>
