@@ -241,12 +241,14 @@
 
   <div id="arena">
     <div class="fighter" id="hero">
-      <img class="sprite" id="heroImg" alt="Кадзуха">
+      <!-- Добавлен referrerpolicy для обхода горячей блокировки -->
+      <img class="sprite" id="heroImg" alt="Кадзуха" referrerpolicy="no-referrer">
       <div class="fallback-emoji" id="heroEmoji">⚔️</div>
     </div>
     <div class="shield" id="heroShield">🛡️</div>
     <div class="fighter" id="monster">
-      <img class="sprite" id="monsterImg" alt="Хиличурл">
+      <!-- Добавлен referrerpolicy для обхода горячей блокировки -->
+      <img class="sprite" id="monsterImg" alt="Хиличурл" referrerpolicy="no-referrer">
       <div class="fallback-emoji" id="monsterEmoji">👹</div>
     </div>
     <div class="shield" id="monShield">🛡️</div>
@@ -279,14 +281,14 @@ const FLIP = { hero: false, monster: false };
 
 const SPRITES = {
   hero: [
-    // Полный официальный wish-арт Кадзухи с вики Genshin Impact
-    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Character_Kaedehara_Kazuha_Full_Wish.png',
-    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Kaedehara_Kazuha_Card.png'
+    // Прямые ссылки на статический сервер вики (без редиректов)
+    'https://static.wikia.nocookie.net/gensin-impact/images/5/57/Character_Kaedehara_Kazuha_Full_Wish.png/revision/latest',
+    'https://static.wikia.nocookie.net/gensin-impact/images/8/81/Kaedehara_Kazuha_Card.png/revision/latest'
   ],
   monster: [
-    // Рендер хиличурла с вики Genshin Impact
-    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Enemy_Hilichurl.png',
-    'https://genshin-impact.fandom.com/wiki/Special:FilePath/Hilichurl.png'
+    // Прямые ссылки на статический сервер вики (без редиректов)
+    'https://static.wikia.nocookie.net/gensin-impact/images/0/0a/Enemy_Hilichurl.png/revision/latest',
+    'https://static.wikia.nocookie.net/gensin-impact/images/f/fd/Hilichurl.png/revision/latest'
   ]
 };
 
@@ -325,7 +327,7 @@ function setupSprite(imgId, emojiId, sources) {
     if (i < sources.length) img.src = sources[i];
     else { img.style.display = 'none'; emoji.style.display = 'flex'; }
   };
-  img.src = sources[0];
+  img.src = sources;
 }
 setupSprite('heroImg', 'heroEmoji', SPRITES.hero);
 setupSprite('monsterImg', 'monsterEmoji', SPRITES.monster);
@@ -528,7 +530,7 @@ function heal() {
   const amount = rand(40, 70);
   hero.hp = Math.min(hero.maxHp, hero.hp + amount);
   popDmg(heroEl, '+' + amount, '#8bd34a', true);
-  log(`🧪 Зелье восстанавливает ${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
+  log(`🧪 Зелье восстанавливает \${amount} HP (блока нет — враг бьёт в полную!)`, 'hero');
   updateBars();
   resolveTurn({ type: 'potion' });
 }
