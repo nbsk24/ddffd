@@ -100,9 +100,8 @@
   .sprite {
     width: 100%; height: 100%; object-fit: contain; object-position: bottom;
     filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+    animation: breathe 3.2s ease-in-out infinite;
   }
-  /* «Дыхание» в покое — отдельно от боевых анимаций, чтобы не конфликтовали */
-  .sprite { animation: breathe 3.2s ease-in-out infinite; }
   #monsterImg.sprite { animation-duration: 2.3s; }
   @keyframes breathe {
     0%, 100% { transform: translateY(0) scale(1); }
@@ -173,40 +172,6 @@
     to   { opacity: 0; transform: rotate(80deg) scale(1.5); }
   }
 
-  /* ===== Колесо зон ===== */
-  #wheelWrap {
-    position: absolute; left: 50%; top: 52%;
-    transform: translate(-50%, -50%);
-    width: clamp(150px, 26vw, 200px); height: clamp(150px, 26vw, 200px);
-    z-index: 5;
-  }
-  #wheel {
-    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
-    border: 6px solid;
-    border-image: radial-gradient(circle, #f4d78a, #a06a1e 60%, #6b3f0e) 1;
-    box-shadow: 0 0 20px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.5);
-    background: #5a0a0a;
-  }
-  .zone {
-    height: 33.334%; display: flex; align-items: center; justify-content: center;
-    font-size: clamp(10px, 1.8vw, 13px); font-weight: bold; color: #ffe9b0;
-    text-shadow: 1px 1px 2px #000; cursor: pointer;
-    transition: filter .2s; border: none; font-family: inherit;
-    width: 100%;
-  }
-  .zone:nth-child(1) { background: linear-gradient(#7a1414, #9a2020); }
-  .zone:nth-child(2) { background: linear-gradient(#6b0f0f, #8a1818); }
-  .zone:nth-child(3) { background: linear-gradient(#5a0a0a, #7a1414); }
-  .zone:hover { filter: brightness(1.4); }
-  .zone.sel { box-shadow: inset 0 0 18px rgba(255,220,120,.9); filter: brightness(1.5); outline: 2px solid #ffe9b0; }
-  #wheelCore {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    width: 34%; height: 34%; border-radius: 50%;
-    background: radial-gradient(circle at 40% 35%, #6ab0ff, #1a4a9a 70%);
-    border: 4px solid #e8c878; box-shadow: 0 0 14px rgba(80,150,255,.7);
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(18px, 3vw, 26px); pointer-events: none;
-  }
   #timer {
     position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
     font-size: 20px; font-weight: bold; color: #ffe9b0;
@@ -233,6 +198,10 @@
   button.act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #2a1804; }
   button.act:disabled { opacity: .4; cursor: default; }
   button.act.blockBtn { background: linear-gradient(#1a4a9a, #10307a); }
+  button.act.sel {
+    outline: 3px solid #ffe9b0;
+    box-shadow: 0 0 16px rgba(255,215,120,.8), 0 3px 0 #2a1804;
+  }
 
   #log {
     height: 84px; background: rgba(10,6,20,.8);
@@ -281,15 +250,6 @@
       <div class="fallback-emoji" id="monsterEmoji">👹</div>
     </div>
     <div class="shield" id="monShield">🛡️</div>
-
-    <div id="wheelWrap">
-      <div id="wheel">
-        <button class="zone" onclick="zoneAttack(0)">ВЕРХ</button>
-        <button class="zone" onclick="zoneAttack(1)">ЦЕНТР</button>
-        <button class="zone" onclick="zoneAttack(2)">НИЗ</button>
-      </div>
-      <div id="wheelCore">⚔️</div>
-    </div>
 
     <div id="timer">00:10</div>
     <div id="potions">🧪 x<span id="potCount">3</span></div>
@@ -341,7 +301,7 @@ const monEl = document.getElementById('monster');
 const logEl = document.getElementById('log');
 const heroShield = document.getElementById('heroShield');
 const monShield = document.getElementById('monShield');
-const zoneBtns = document.querySelectorAll('.zone');
+const zoneBtns = ['btnTop', 'btnMid', 'btnBot'].map(id => document.getElementById(id));
 
 /* Падающие кленовые листья — фирменный антураж Кадзухи */
 for (let i = 0; i < 14; i++) {
@@ -423,7 +383,7 @@ function crescentAt(target, dust = false) {
 function setButtons(state) {
   ['btnTop', 'btnMid', 'btnBot', 'btnBlock', 'btnPotion'].forEach(id => document.getElementById(id).disabled = !state);
   document.getElementById('btnPotion').disabled = !state || potions <= 0;
-  zoneBtns.forEach(z => z.classList.remove('sel'));
+  zoneBtns.forEach(b => b.classList.remove('sel'));
 }
 function showShield(el, on) { el.style.display = on ? 'flex' : 'none'; }
 
@@ -480,6 +440,7 @@ function zoneAttack(zone) {
 function doBlock() {
   if (busy) return;
   busy = true; clearInterval(timerId); setButtons(false);
+  document.getElementById('btnBlock').classList.add('sel');
   resolveTurn({ type: 'block' });
 }
 
@@ -550,7 +511,6 @@ function resolveTurn(heroAction) {
     setTimeout(() => {
       showShield(heroShield, false);
       showShield(monShield, false);
-      zoneBtns.forEach(z => z.classList.remove('sel'));
       if (!endCheck()) {
         busy = false; setButtons(true);
         document.getElementById('btnPotion').disabled = potions <= 0;
@@ -581,10 +541,8 @@ function restart() {
   document.getElementById('potCount').textContent = 3;
   heroEl.classList.remove('die');
   monEl.classList.remove('die');
-  /* Восстановить картинки, если бойцы умирали */
   ['heroImg', 'monsterImg'].forEach(id => {
-    const img = document.getElementById(id);
-    img.style.display = '';
+    document.getElementById(id).style.display = '';
   });
   logEl.innerHTML = '';
   document.getElementById('overlay').style.display = 'none';
